@@ -34,8 +34,8 @@ jobs:
   release:
     # This dependency prevents publishing a green release check with broken setup safety tests.
     needs: workstation-scripts
-    # Use GitHub's current Ubuntu runner image.
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 supplies PostgreSQL 16 clients matching the application database.
+    runs-on: ubuntu-24.04
     # Start temporary services for this job.
     services:
       # Provide a disposable PostgreSQL server for integration-test databases.
@@ -72,6 +72,12 @@ jobs:
         with:
           # Select Node major version 24.
           node-version: '24'
+      # Match dump/restore tools to the disposable server, rather than the runner's newest installed major.
+      - name: Install matching PostgreSQL clients
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
       # Prepare pinned Python and JavaScript dependencies and a browser for UI verification.
       - name: Install release dependencies
         # Run the following multiline shell script in the checked-out workspace.
@@ -87,7 +93,12 @@ jobs:
           # Install the Playwright-compatible Chromium browser and its Ubuntu system libraries.
           pnpm exec playwright-core install --with-deps chromium
       # Run the shared release checker: frontend checks, API/financial contracts and Python/browser tests.
-      - run: python deploy/verify.py
+      - name: Verify application and recovery
+        run: |
+          # Show the selected clients so database version mismatches are visible in the run log.
+          pg_dump --version
+          pg_restore --version
+          python deploy/verify.py
       # Build and start the actual container package as an additional installation smoke test.
       - name: Boot the packaged application
         # The commands below use a fresh environment file and fresh project volumes on this CI runner.

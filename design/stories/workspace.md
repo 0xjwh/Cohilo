@@ -54,7 +54,7 @@ As an operator, I can replace the application image or restore an installation w
 - Restoring a matched database backup and both file trees into an isolated installation restores the same record IDs, attachments, valuation pins and saved drafts. A new edit after restoration creates the next revision.
 - Any release that changes the public API regenerates the contract. The offline checker reports a stale API snapshot. Validation failures in financial contracts stop the release check.
 
-Use the [release and recovery procedures](../deployment.md), [deployment tests](../../app/backend/tests/test_deployment.py) and [API reference](../api.md).
+Use the [release and recovery procedures](../deployment.md), [deployment tests](../../app/backend/tests/test_deployment.py) and [API reference](../api.md). CI installs PostgreSQL 16 dump/restore clients to match its disposable PostgreSQL 16 server when verifying database recovery.
 
 ### WS-06 · Share reviewed research across tabs
 
