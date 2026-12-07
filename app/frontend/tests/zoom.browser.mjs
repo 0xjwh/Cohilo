@@ -69,7 +69,11 @@ async function screenshot(page, label) {
 test('Chrome page zoom preserves readable content and reachable controls from 100% to 500%', async (t) => {
   const profile = await mkdtemp(join(tmpdir(), 'workspace-page-zoom-'));
   const context = await chromium.launchPersistentContext(profile, {
-    ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+    // Full Chromium exposes the settings page needed for real browser zoom;
+    // Playwright's default headless shell does not include that browser UI.
+    ...(process.env.CHROMIUM_PATH
+      ? { executablePath: process.env.CHROMIUM_PATH }
+      : { channel: 'chromium' }),
     viewport: null,
     args: ['--window-size=1280,887'],
   });

@@ -87,7 +87,7 @@ As a researcher, I can use the same workspace on an iPhone, iPad or desktop with
 - Increasing Chrome page zoom on an already-open desktop page through 200%, 300%, 400% and 500% reflows the layout as the CSS viewport narrows and shortens. Text remains enlarged. The current workspace tab stays visible, automatic Dashboard layout follows the breakpoint, and history drawers and dialog forms remain fully scrollable even at a 256×160 CSS-pixel viewport.
 - Touch form inputs use readable 16-pixel text and primary controls have at least 44-pixel touch heights. Content expands and reflows as the viewport changes; financial content is preserved.
 
-Verification: [responsive browser scenarios](../../app/frontend/tests/screens.browser.mjs) exercise supported routes, narrow widths, drawers, dialogs and tables using disposable fixtures, with [real Chrome zoom checks](../../app/frontend/tests/zoom.browser.mjs) covering an already-open page and access to controls in short viewports.
+Verification: [responsive browser scenarios](../../app/frontend/tests/screens.browser.mjs) exercise supported routes, narrow widths, drawers, dialogs and tables using disposable fixtures, with [real Chrome zoom checks](../../app/frontend/tests/zoom.browser.mjs) covering an already-open page and access to controls in short viewports. The zoom test uses full Chromium in headless mode so the browser settings page is available in CI; `CHROMIUM_PATH` can select a locally installed Chrome executable.
 
 ### WS-09 · Choose workspace appearance
 
