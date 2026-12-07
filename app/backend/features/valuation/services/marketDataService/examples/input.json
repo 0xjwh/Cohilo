@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "service": "marketDataService",
+  "run_id": "fictional_fixture_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "company_metadata": {
+      "path": "../fixtures/companyMetaService.output.json",
+      "service": "companyMetaService",
+      "schema_version": "1.0.0",
+      "content_hash": "37b75194b6c3dba640fac1ee796c2cad6850476e3e544ef9ca53d2ab37b43dee"
+    }
+  },
+  "options": {
+    "fields": [
+      "quote",
+      "risk_free_rate"
+    ],
+    "quote_preference": "regular_close"
+  }
+}

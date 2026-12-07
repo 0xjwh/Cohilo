@@ -1,0 +1,49 @@
+.reference-panel {
+  grid-column: 1 / -1;
+}
+.reference-panel p {
+  margin: 0.6rem 0;
+  max-width: 82ch;
+  overflow-wrap: anywhere;
+}
+.reference-panel ul {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.reference-panel li {
+  padding: 0.8rem 0;
+  border-top: 1px solid #d8e1db;
+}
+.reference-panel form,
+.reference-actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.reference-panel label {
+  display: grid;
+  gap: 0.25rem;
+}
+.reference-panel select {
+  max-width: min(72vw, 32rem);
+  padding: 0.5rem;
+}
+
+.reference-panel,
+.reference-panel label {
+  min-width: 0;
+}
+.reference-panel select {
+  width: 100%;
+  max-width: min(100%, 32rem);
+}
+.reference-panel label {
+  flex: 1 1 16rem;
+}
+@media (max-width: 570px) {
+  .reference-actions > * {
+    flex: 1 1 auto;
+  }
+}

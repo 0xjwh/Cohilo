@@ -1,0 +1,210 @@
+{
+  "reviewed_on": "2026-11-30",
+  "currency": "USD",
+  "scope": "Personal research subscriptions. Prices describe the named plan and billing period before tax. Check current price, personal eligibility and ticker entitlement before paying. These findings concern capabilities and earlier research; they do not represent a new MU run.",
+  "providers": {
+    "equibles": {
+      "role": "First free API to test for five forward years",
+      "price": "$0, 100 requests/day",
+      "finding": "Personal free key or official agent connector. The published analyst-estimates API supports fiscal-year revenue and EPS. The number of future periods, sample entitlements and accounting definitions need checking for the requested ticker.",
+      "sources": [
+        "https://equibles.com/analyst-estimates-api",
+        "https://equibles.com/pricing"
+      ]
+    },
+    "fmp": {
+      "role": "Free API entitlement check or vendor sample",
+      "price": "$0 now. Starter $228/year or $29/month",
+      "finding": "Prior free MU test returned HTTP 402. FMP can supply a sample before purchase. Five years of statement history does not establish five forecast years.",
+      "sources": [
+        "https://site.financialmodelingprep.com/pricing-plans",
+        "https://site.financialmodelingprep.com/faqs",
+        "https://site.financialmodelingprep.com/developer/docs/stable/financial-estimates"
+      ]
+    },
+    "alphavantage": {
+      "role": "Free API for near-term comparisons",
+      "price": "$0 for tested access",
+      "finding": "Saved MU check returned two future annual periods. EPS basis was unresolved. Useful as a near-term cross-check.",
+      "sources": [
+        "https://www.alphavantage.co/documentation/#earnings-estimates"
+      ]
+    },
+    "stock_analysis": {
+      "role": "Free public website for agent review",
+      "price": "$0. Pro $79/year or $9.99/month",
+      "finding": "The free view is useful for the first forecast year. Stock Analysis attributes financial forecasts to S&P Global. Count this same dataset once across publishers. Pro charts extend up to three years. Public agent access is subject to terms, robots and personal-use limits.",
+      "sources": [
+        "https://stockanalysis.com/data-sources/",
+        "https://stockanalysis.com/fundamental-chart/tutorial/",
+        "https://stockanalysis.com/pro/",
+        "https://stockanalysis.com/terms-of-use/",
+        "https://stockanalysis.com/robots.txt"
+      ]
+    },
+    "fintel": {
+      "role": "Free website for human review",
+      "price": "$0 for public web table",
+      "finding": "Public MU tables previously displayed all five years. The EPS basis and some overlapping fiscal-year dates need clarification. Bot collection is prohibited. The official analyst-estimates API describes two years ahead. Ask for a permitted five-year file.",
+      "sources": [
+        "https://fintel.io/sfo/us/mu",
+        "https://fintel.io/terms",
+        "https://api.fintel.io/openapi.json"
+      ]
+    },
+    "chartmill": {
+      "role": "Free website for human review",
+      "price": "$0 limited. $13.97 introductory month, then $34.97/month or $299.97/year",
+      "finding": "Previously indexed MU table showed both metrics for five future years. Check what the free account can see. Automated collection needs written permission. Ask about an export that permits retention.",
+      "sources": [
+        "https://www.chartmill.com/stock/quote/MU/estimates",
+        "https://www.chartmill.com/subscription",
+        "https://www.chartmill.com/documentation/disclaimer"
+      ]
+    },
+    "business_quant": {
+      "role": "Free website for human review or vendor sample",
+      "price": "$0 limited. Pro advertised at $348/year",
+      "finding": "Free web preview showed two MU years; the free connector returns Apple estimate samples for all tickers. Pro advertises up to five years, while the API guide says three to four is typical. Request an actual permitted MU sample before considering Pro.",
+      "sources": [
+        "https://businessquant.com/docs/api/mcp",
+        "https://businessquant.com/docs/api/estimates",
+        "https://businessquant.com/pricing/",
+        "https://businessquant.com/terms-of-use"
+      ]
+    },
+    "moomoo": {
+      "role": "Optional API after free entitlement is confirmed",
+      "price": "OpenAPI calls $0. Specific market-data entitlement unverified",
+      "finding": "Requires an eligible personal brokerage account and quote access. Annual EPS_GAAP and REVENUE modes accept five future periods. A maximum request length gives no assurance of five populated estimates.",
+      "sources": [
+        "https://open.moomoo.com/api/quote/financials/quote-financials-estimate",
+        "https://open.moomoo.com/api/overview/api-fee"
+      ]
+    },
+    "stocknear": {
+      "role": "Optional official agent connector",
+      "price": "$0 basic. Standard Plus $90/year and Pro $180/year before promotions",
+      "finding": "An individual connector exposes an analyst-estimates tool. Free access to that tool, five MU fiscal periods, the EPS basis and retention rights still require confirmation.",
+      "sources": [
+        "https://stocknear.com/mcp",
+        "https://stocknear.com/pricing?for=forecast&plan=plus"
+      ]
+    },
+    "seeking_alpha": {
+      "role": "Future personal website",
+      "price": "$299/year plus applicable tax",
+      "finding": "MU revisions list the requested year labels; populated consensus values and permitted exports remain unconfirmed. Paid membership alone does not authorize website automation.",
+      "sources": [
+        "https://seekingalpha.com/symbol/MU/earnings/revisions",
+        "https://help.seekingalpha.com/what-is-seeking-alpha-premium",
+        "https://about.seekingalpha.com/terms"
+      ]
+    },
+    "koyfin": {
+      "role": "Future personal website",
+      "price": "$0 free account. Plus $49/month or $468/year",
+      "finding": "Free tier lists one estimate year. New users can visually inspect consensus during a seven-day trial. Vendor terms restrict downloads of estimates, and documentation differs on the maximum forward horizon.",
+      "sources": [
+        "https://www.koyfin.com/pricing/",
+        "https://www.koyfin.com/help/faq/can-i-download-data/",
+        "https://www.koyfin.com/blog/best-stock-research-website-long-term-investors/"
+      ]
+    },
+    "tikr": {
+      "role": "Future personal website",
+      "price": "$0 free (one year), Plus $24.95/month (two), Pro $54.95/month (four), Ultimate $119.95/month (five)",
+      "finding": "Five-year tier clearly advertised; check MU cells, right to export the estimates and data provider first. TIKR prohibits programmatic terminal access.",
+      "sources": [
+        "https://www.tikr.com/pricing",
+        "https://support.tikr.com/hc/en-us/articles/38745028283931-Does-TIKR-offer-an-API"
+      ]
+    },
+    "fiscal_ai": {
+      "role": "Future personal terminal or vendor sample",
+      "price": "Terminal Pro $49/month or $468/year. Max $99/month or $948/year",
+      "finding": "Street Consensus is Zacks data. Personal API plans exclude that dataset. Terminal coverage and permission for export require confirmation. Fiscal.ai model forecasts do not supply published analyst consensus.",
+      "sources": [
+        "https://fiscal.ai/help/",
+        "https://docs.fiscal.ai/docs/api-reference#street-consensus"
+      ]
+    },
+    "finnhub": {
+      "role": "Optional free API entitlement test; five-year plan deferred",
+      "price": "US Estimate-2 $2,400/year ($200/month equivalent), estimate package priced per market",
+      "finding": "Documentation offers five future years on Estimate-2. The $75/month entry tier has a shorter horizon. Ask for a dated MU sample before considering the annual commitment.",
+      "sources": [
+        "https://finnhub.io/pricing-stock-estimates"
+      ]
+    },
+    "eodhd": {
+      "role": "Optional API cross-check",
+      "price": "Calendar and News $19.99/month",
+      "finding": "Consensus trend fields cover current and next fiscal year. An additional personal subscription to this product would leave years three through five open.",
+      "sources": [
+        "https://eodhd.com/lp/calendar-and-news-api",
+        "https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits"
+      ]
+    },
+    "zacks": {
+      "role": "Future individual distributor",
+      "price": "Individual distributor pricing unverified",
+      "finding": "Zacks identifies Nasdaq and Intrinio as distribution channels for individuals. Ask for a dated example, actual individual price and permitted local retention. Fiscal.ai Street uses this underlying dataset.",
+      "sources": [
+        "https://zacksdata.com/datasets/consensus-data/",
+        "https://data.nasdaq.com/databases/ZEE/documentation",
+        "https://intrinio.com/pricing"
+      ]
+    },
+    "tenet": {
+      "role": "Optional human website cross-check",
+      "price": "$0 public view",
+      "finding": "Previously reviewed MU table had a fifth-year revenue value and a missing EPS value. No five-year completeness established.",
+      "sources": [
+        "https://tenetinvesting.com/stock/MU/analyst"
+      ]
+    },
+    "marketscreener": {
+      "role": "Optional human website cross-check",
+      "price": "$0 for the public table reviewed",
+      "finding": "Visible MU financial estimates covered through FY2029 in the earlier review. No basis to buy a membership for a five-year download.",
+      "sources": [
+        "https://www.marketscreener.com/quote/stock/MICRON-TECHNOLOGY-INC-13639/finances/"
+      ]
+    },
+    "yfinance": {
+      "role": "Optional human website cross-check",
+      "price": "$0 for the public analysis table",
+      "finding": "Yahoo Finance shows current and next fiscal-year estimates. A five-year growth statistic cannot supply individual annual revenue or EPS values.",
+      "sources": [
+        "https://finance.yahoo.com/quote/MU/analysis/"
+      ]
+    },
+    "massive": {
+      "role": "Market-data reference",
+      "price": "Benzinga Analyst Insights $99/month",
+      "finding": "Ratings, price targets and commentary are distinct from the ten required annual operating forecasts. Free market data does not include this partner dataset.",
+      "sources": [
+        "https://massive.com/docs/rest/partners/benzinga/analyst-insights"
+      ]
+    },
+    "visible_alpha": {
+      "role": "Future licensed vendor sample",
+      "price": "No verified individual self-service price",
+      "finding": "Professional sell-side consensus. Only consider a licensed individual route after a distributor supplies a price and a sample with the required figures.",
+      "sources": [
+        "https://www.spglobal.com/marketintelligence/en/solutions/visible-alpha",
+        "https://docs.kensho.com/llmreadyapi/api"
+      ]
+    },
+    "institutional_licensed_feed": {
+      "role": "Future licensed distributor",
+      "price": "Direct S&P Capital IQ and FactSet individual prices unverified",
+      "finding": "Consider an individual-facing distributor only after it specifies the exact dataset and rights. Two terminals displaying one upstream feed are not independent estimates.",
+      "sources": [
+        "https://www.spglobal.com/market-intelligence/en/solutions/products/sp-capital-iq-pro",
+        "https://www.factset.com/solutions/data-solutions"
+      ]
+    }
+  }
+}

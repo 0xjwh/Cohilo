@@ -1,0 +1,28 @@
+{
+  "name": "research-workspace-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "tsc --noEmit && node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs src/features/*/tests/*.cjs src/features/*/tests/*.mjs",
+    "test:browser": "node --test tests/*.browser.mjs",
+    "format:check": "prettier --check src scripts tests index.html package.json tsconfig.json",
+    "api:generate": "openapi-typescript ../../design/openapi.json --empty-objects-unknown --default-non-nullable false --output src/api/generated.d.ts",
+    "api:check": "openapi-typescript ../../design/openapi.json --empty-objects-unknown --default-non-nullable false --output src/api/generated.d.ts --check"
+  },
+  "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "esbuild": "0.25.12",
+    "openapi-typescript": "7.10.1",
+    "playwright-core": "1.62.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3"
+  }
+}

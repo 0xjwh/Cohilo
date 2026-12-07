@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1.0",
+  "service": "normalizationService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "company_metadata": {
+      "path": "../fixtures/companyMetaService.output.json",
+      "service": "companyMetaService",
+      "schema_version": "1.0.0",
+      "content_hash": "37b75194b6c3dba640fac1ee796c2cad6850476e3e544ef9ca53d2ab37b43dee"
+    },
+    "earnings_reports": {
+      "path": "../fixtures/earningsReportService.output.json",
+      "service": "earningsReportService",
+      "schema_version": "1.1.0",
+      "content_hash": "70759f2dcac3b94b8e15a63d430662903aa20d2c7283a836457d9a81822ca7b1"
+    },
+    "forecasts": {
+      "path": "../fixtures/forecastService.output.json",
+      "service": "forecastService",
+      "schema_version": "1.1.0",
+      "content_hash": "8dd0e053187e993041ae02b0c487e858d1a0279e8480ce82a95dd3328c6f05ea"
+    },
+    "market_data": {
+      "path": "../fixtures/marketDataService.output.json",
+      "service": "marketDataService",
+      "schema_version": "1.0.0",
+      "content_hash": "9287c578912e39fdd17dedefb1fc087e65fbd484fbef5fe1cbd6671f21e9b24e"
+    },
+    "readiness_review": {
+      "path": "../fixtures/reviewService.output.json",
+      "service": "reviewService",
+      "schema_version": "1.1.0",
+      "content_hash": null
+    }
+  },
+  "options": {
+    "run_mode": "synthetic_fixture",
+    "target_currency": "USD",
+    "historical_years": 1,
+    "forecast_years": 5,
+    "incompatible_basis_policy": "separate",
+    "missing_input_policy": "continue_partial"
+  }
+}

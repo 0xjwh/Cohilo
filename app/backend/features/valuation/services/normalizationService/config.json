@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Machine-readable normalization policy; instructions describe how an agent executes it. No provider retrieval or valuation runs here.",
+  "input_resolution": {
+    "path_base": "submitted_input_json_directory",
+    "validate_upstream_schema": true,
+    "verify_content_hash_when_present": true,
+    "verify_as_of": true,
+    "verify_security_identity": true,
+    "missing_required_reference": "failed",
+    "missing_optional_reference": "partial_with_issue"
+  },
+  "defaults": {
+    "historical_years": 5,
+    "forecast_years": 5,
+    "missing_input_policy": "continue_partial",
+    "incompatible_basis_policy": "separate",
+    "target_reputable_forecast_providers": 4
+  },
+  "stored_units": {
+    "money": "raw currency units",
+    "shares": "raw shares",
+    "rates": "decimal fractions",
+    "unit_scale_factors": {
+      "units": 1,
+      "thousands": 1000,
+      "millions": 1000000,
+      "billions": 1000000000
+    }
+  },
+  "normalization_rules": [
+    {
+      "id": "N01",
+      "subject": "raw_evidence",
+      "rule": "Retain raw point IDs, displayed values, source IDs, original scale and financial definition. New normalized IDs refer to raw IDs; never overwrite a provider observation."
+    },
+    {
+      "id": "N02",
+      "subject": "accounting_basis",
+      "rule": "Keep GAAP, non-GAAP, adjusted and normalized series separate unless an explicit sourced reconciliation proves equivalence. Never average incompatible bases."
+    },
+    {
+      "id": "N03",
+      "subject": "period",
+      "rule": "Distinguish fiscal year, calendar year, quarter, instant and rolling periods. Use issuer fiscal dates; never relabel a provider calendar placeholder as a confirmed issuer date."
+    },
+    {
+      "id": "N04",
+      "subject": "currency",
+      "rule": "Currency conversion needs a sourced rate, its direction, date and timing convention. Keep reporting and traded-share currencies distinct."
+    },
+    {
+      "id": "N05",
+      "subject": "security_units",
+      "rule": "ADR/ADS conversion requires a sourced ratio and the direction of conversion. Do not mix ordinary-share EPS with an ADR price without the ratio."
+    },
+    {
+      "id": "N06",
+      "subject": "share_count",
+      "rule": "Distinguish basic, diluted weighted-average, period-end and valuation economic shares. A change in share basis needs an explicit sourced or assumption-labelled share schedule."
+    },
+    {
+      "id": "N07",
+      "subject": "cash_flow",
+      "rule": "CFO less gross capex, issuer-adjusted FCF, FCFF and FCFE are different definitions. Retain incentive, asset-sale, lease, SBC and financing adjustments separately."
+    },
+    {
+      "id": "N08",
+      "subject": "comparability",
+      "rule": "Group observations only after period, basis, currency, security unit and financial-definition checks. Reject unresolved observations from aggregation while retaining them with reasons."
+    },
+    {
+      "id": "N09",
+      "subject": "coverage",
+      "rule": "Keep attempted/accepted publishers and independent estimate groups separate. A soft four-publisher shortfall can remain partial only after all mandatory report, actual and five-year published forecast checks pass."
+    }
+  ],
+  "transformations": [
+    {
+      "id": "identity",
+      "expression": "normalized_value = raw_value",
+      "description": "Preserve an observation already in the target unit and definition."
+    },
+    {
+      "id": "unit_scale",
+      "expression": "normalized_value = raw_value * scale_factor",
+      "description": "Convert displayed thousands, millions or billions to raw units."
+    },
+    {
+      "id": "currency_conversion",
+      "expression": "target_currency_value = source_currency_value * quoted_target_per_source_rate",
+      "description": "Use a rate point whose source, direction and timestamp are recorded."
+    },
+    {
+      "id": "adr_ratio_adjustment",
+      "expression": "value_per_ADR = value_per_ordinary_share * ordinary_shares_per_ADR",
+      "description": "Use the issuer ratio; reverse the operation only when the input direction requires it."
+    },
+    {
+      "id": "share_basis_conversion",
+      "expression": "per_share_value = total_value / explicitly_defined_share_count",
+      "description": "Do not replace a published per-share forecast with a different share basis silently."
+    },
+    {
+      "id": "fcf_reconciliation",
+      "expression": "CFO_less_gross_capex = CFO - gross_capex",
+      "description": "Any issuer-adjusted series needs additional separately identified adjustment points."
+    },
+    {
+      "id": "period_reconciliation",
+      "expression": "target_period_value = explicitly_identified_compatible_period_components",
+      "description": "Requires complete sourced components and no overlap; do not annualize a partial period by guesswork."
+    }
+  ],
+  "semantic_checks": [
+    "all_source_and_point_references_resolve_across_input_artifacts",
+    "all_used_source_publications_not_after_as_of",
+    "normalization_scale_matches_raw_displayed_units",
+    "transform_input_values_and_output_recompute",
+    "no_incompatible_accounting_bases_aggregated",
+    "ADR_ratio_direction_matches_security",
+    "missing_points_are_null_not_zero",
+    "coverage_counts_do_not_claim_independence_without_evidence"
+  ],
+  "completion": {
+    "complete": "All requested normalization and coverage checks pass.",
+    "partial": "Mandatory readiness passed; only optional definitions, methods or the soft publisher target remain incomplete.",
+    "failed": "Required inputs are unavailable, malformed, from the wrong security, or unusable."
+  },
+  "target_currency_rule": "Use validated security.price_currency from companyMetaService unless an explicit user request selects another valuation currency. Preserve original reporting currency and source units. Every conversion requires sourced FX direction, observation date and timing convention; missing FX quarantines affected values as partial rather than inventing a rate. Valuation does not convert currencies silently.",
+  "standalone_fixture_contracts": {
+    "companyMetaService": "fixtures/companyMetaService.output.schema.json",
+    "earningsReportService": "fixtures/earningsReportService.output.schema.json",
+    "forecastService": "fixtures/forecastService.output.schema.json",
+    "marketDataService": "fixtures/marketDataService.output.schema.json",
+    "reviewService": "fixtures/reviewService.output.schema.json"
+  },
+  "forecast_quality_policy": {
+    "soft_target": "At least four accepted reputable forecast publishers.",
+    "minimum_usable_quality": "At least one reputable compatible published estimate group in EVERY required metric/year, after mandatory earnings and two-year actual-baseline checks, permits downstream work. Four publishers remains soft.",
+    "independence": "Count verified independent estimate groups separately; shared or unknown feeds must not be called independent.",
+    "partial_status": "Only the soft publisher-target shortfall permits partial downstream work after five annual reports, eight quarters and five published revenue/EPS periods pass readiness."
+  },
+  "readiness_policy": {
+    "required_state": "passed",
+    "gate_contract": "schemas/common.schema.json#/$defs/readinessGate",
+    "missing_or_failed": "Stop immediately with failed status. No assumptions, valuation, new report or reuse-as-current report. Never fill missing published periods with model projections.",
+    "preserve_upstream_gate_record": true,
+    "soft_provider_target_shortfall": "Partial status is allowed only after all mandatory report and horizon checks pass."
+  }
+}

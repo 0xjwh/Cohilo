@@ -1,0 +1,165 @@
+{
+  "schema_version": "1.1.0",
+  "service": "orchestrator",
+  "description": "Workflow policy and defaults only. Service-specific research instructions remain with the service that owns them.",
+  "defaults": {
+    "earnings_history_years": 5,
+    "include_newer_quarters": true,
+    "forecast_years": 5,
+    "allow_model_forecasts": false,
+    "output_formats": [
+      "html",
+      "pdf"
+    ],
+    "reuse_cached_summaries": true,
+    "run_mode": "research",
+    "earnings_quarters_count": 8
+  },
+  "source_policy": {
+    "preferred_publisher_target": 4,
+    "hard_minimum_publishers": 1,
+    "target_is_soft": true,
+    "count_underlying_feeds_separately": true,
+    "one_legitimate_source_can_support_partial_work": true,
+    "missing_coverage_must_be_visible": true,
+    "never_invent_sources_or_estimates": true,
+    "free_candidates_only": true,
+    "create_provider_accounts": false,
+    "request_api_keys": false,
+    "configured_credential_references": "Use only environment-variable names/file references explicitly authorized by the user for the current refresh. The agent does not automatically load .env.local.",
+    "api_preference": "Use selected APIs first as an acquisition order. Check selected website pages as well, including when APIs already supplied figures or failed. Reuse valid daily API responses under the configured cache policy.",
+    "required_forecast_access_channels": [
+      "api",
+      "website"
+    ],
+    "api_result_can_skip_websites": false,
+    "browser_access_policy_path": "config/browser_access.json"
+  },
+  "execution_policy": {
+    "read_manifest_instructions_and_contracts_at_every_stage": true,
+    "validate_inputs_before_invocation": true,
+    "validate_outputs_before_downstream_use": true,
+    "validate_referenced_hash_when_present": true,
+    "require_matching_run_as_of_and_security": true,
+    "parallel_group": "source_acquisition",
+    "source_acquisition_parallelism": 3,
+    "shared_provider_limits_must_be_respected": true,
+    "normalization_only_in": "normalizationService",
+    "orchestrator_may_source_or_transform_financial_values": false,
+    "retry_owner": "source service instructions",
+    "on_invalid_request": "fail_run",
+    "on_unresolved_security": "fail_run",
+    "on_unavailable_provider": "Record access/cache failure; continue acquisition only until readiness can be decided. Fail the run if mandatory coverage remains absent.",
+    "on_schema_or_hash_mismatch": "block_affected_downstream_stage",
+    "on_missing_method_data": "Required earnings/forecast coverage fails the run; optional method inputs remain explicit only after readiness passes.",
+    "on_numeric_review_error": "block_affected_valuation_from_report",
+    "on_render_review_error": "do_not_mark_delivery_complete",
+    "valuation_currency": "Use the identified security price_currency unless the user explicitly overrides it. Only normalizationService may convert values with supported FX evidence; missing FX leaves affected points unavailable.",
+    "prior_cache_exception": "A previous_earnings_output cache artifact may use an earlier cutoff/run ID. Verify the same security, its saved hash when supplied and the absence of future evidence before reuse."
+  },
+  "history_policy": {
+    "meaning": "Exactly five most recent completed fiscal years and eight most recent completed fiscal quarters at or before as_of. Include later reported quarters in the required rolling eight; Q4 may use a combined annual/Q4 earnings release.",
+    "historical_year_count_ref": "/defaults/earnings_history_years",
+    "retain_comparative_financial_periods_within_documents": true,
+    "latest_summary_per_document_fiscal_period": true,
+    "do_not_discard_older_quarters_in_requested_scope": true,
+    "quarter_count_ref": "/defaults/earnings_quarters_count"
+  },
+  "cache_policy": {
+    "reuse_summary_only_when_unchanged": [
+      "document_content_hash",
+      "summary_instruction_version",
+      "summary_schema_version"
+    ],
+    "changed_document": "Download new content, create and validate the replacement summary, then archive the superseded document/summary for that same document period.",
+    "changed_summary_contract": "Regenerate the summary for unchanged source content without re-downloading or duplicating its original document.",
+    "unchanged_document_and_summary_contract": "Reuse the valid saved summary; preserve content hash and source access evidence.",
+    "preserve_other_requested_document_periods": true
+  },
+  "artifact_layout": {
+    "base": "WORKSPACE_VALUATION_ROOT (default: data/valuation in the workspace)",
+    "root": "StockValution",
+    "service_output": "StockValution/{ticker}/runs/{run_id}/{stage_id}/output.json",
+    "html": "StockValution/{ticker}/HTML/{run_id}.html",
+    "pdf": "StockValution/{ticker}/PDF/{run_id}.pdf",
+    "relative_reference_base": "submitted input JSON location"
+  },
+  "prior_earnings_discovery": {
+    "agent_run_discovery": true,
+    "automatic_background_runtime": false,
+    "manifest_path_template": "StockValution/{resolved_ticker}/latest_run.json",
+    "path_field": "earnings_output_path",
+    "content_hash_field": "earnings_output_content_hash",
+    "relative_output_path_base": "latest_run.json directory",
+    "explicit_input_precedence": "inputs.previous_earnings_output takes precedence; never replace it silently.",
+    "when_to_bind": "Discover a candidate at agent-run startup; confirm resolved company/security after metadata and before preparing earningsReportService input.",
+    "validations": [
+      "read saved output and validate earningsReportService producer schema/version",
+      "compare saved content hash when supplied; record a verification limit if absent",
+      "confirm company/security identity",
+      "prior as_of must not be later than current as_of",
+      "preserve document/period cache-index references"
+    ],
+    "effective_binding": "Prepare an explicit artifactReference for inputs.previous_earnings_output in the effective execution context; do not rewrite the original submitted request.",
+    "when_missing_or_invalid": "Record the cache discovery result and continue without a verified previous artifact; do not invent cache state.",
+    "after_success": "The agent saves the new validated earnings output and updates the manifest path/content hash plus the earnings cache index. No automatic polling is implied.",
+    "producer_contracts": {
+      "1.0.0": "services/earningsReportService/schemas/legacy/v1.0.0/output.schema.json",
+      "1.1.0": "services/earningsReportService/schemas/output.schema.json"
+    }
+  },
+  "readiness_gate": {
+    "policy_version": "2026-11-16",
+    "review_mode": "readiness",
+    "required_completed_annual_reports": 5,
+    "required_completed_fiscal_quarters": 8,
+    "required_published_forecast_years": 5,
+    "required_forecast_metrics": [
+      "revenue",
+      "eps"
+    ],
+    "minimum_reputable_forecast_groups_per_metric_year": 1,
+    "require_compatible_bases_and_timestamps": true,
+    "allow_model_forecasts_to_fill_coverage": false,
+    "allow_combined_annual_q4_release": true,
+    "on_failure": "fail_run_before_normalization_assumptions_valuation_or_report",
+    "failure_delivery": "Save source diagnostics and exact missing requirements only; do not generate, refresh or reuse a report as the current result. Preserve old historical reports.",
+    "authoritative_contract": "schemas/common.schema.json#/$defs/readinessGate",
+    "required_datasets": [
+      "earnings_annual_reports",
+      "earnings_quarterly_reports",
+      "annual_actual_baseline",
+      "published_annual_forecasts"
+    ],
+    "optional_dataset_policies": {
+      "historical_pe_monthly": {
+        "enabled": false,
+        "requested_monthly_observations": 60,
+        "requires_sourced_month_end_price_and_compatible_TTM_EPS": true,
+        "nonpositive_or_missing_EPS": "Exclude from meaningful P/E ratios and disclose eligible/missing counts; never treat as zero.",
+        "activation": "Optional presentation metric; user confirmed five FUTURE years as the hard horizon. Never block solely for missing historical P/E."
+      }
+    },
+    "required_annual_actual_years": 2,
+    "required_actual_metrics": [
+      "revenue",
+      "GAAP_diluted_EPS"
+    ]
+  },
+  "api_cache_policy": {
+    "project_policy_path": "config/api_cache.json",
+    "agent_must_read_when_supplied": true,
+    "daily_key_fields": [
+      "provider",
+      "endpoint",
+      "symbol",
+      "normalized_params",
+      "nonsecret_credential_fingerprint",
+      "Europe/London_date"
+    ],
+    "same_day_valid_success_or_provider_error": "reuse_without_duplicate_call",
+    "missing_or_invalid_saved_response": "not_a_valid_cache_hit",
+    "cache_does_not_relax_readiness": true,
+    "credentials": "No secret values in keys, manifests, URLs or artifacts; no implicit authorization."
+  }
+}

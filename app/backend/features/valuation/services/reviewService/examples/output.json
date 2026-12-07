@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reviewService",
+  "run_id": "fixture-service-contract",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "mode": "numeric",
+    "release_status": "not_reviewed",
+    "checks": [
+      {
+        "id": "fixture-only",
+        "description": "Synthetic contract demonstration",
+        "status": "not_run",
+        "severity": "info",
+        "artifact_paths": [],
+        "source_ids": [],
+        "point_ids": [],
+        "evidence": "No live artifacts were reviewed by this example."
+      }
+    ],
+    "reviewed_artifact_paths": [],
+    "limitations": [
+      "Fixture only; no financial assurance is implied."
+    ],
+    "follow_up": [],
+    "reuse_decision": "not_performed",
+    "readiness_gate": null
+  },
+  "sources": [],
+  "issues": [],
+  "artifacts": []
+}

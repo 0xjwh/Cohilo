@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Market observations only. WACC and valuation calculations belong to later services.",
+  "defaults": {
+    "fields": [
+      "quote"
+    ],
+    "quote_preference": "regular_close",
+    "allow_delayed_quotes": true
+  },
+  "upstream_policy": {
+    "required_service": "companyMetaService",
+    "validate_schema": true,
+    "validate_content_hash_when_present": true,
+    "require_resolved_security": true,
+    "check_as_of": true
+  },
+  "quote_policy": {
+    "one_quote_per_run": true,
+    "capture_quote_time_and_timezone": true,
+    "exclude_after_cutoff_observations": true,
+    "distinguish_regular_close_from_after_hours": true,
+    "preserve_price_currency": true
+  },
+  "capital_market_policy": {
+    "only_requested_fields": true,
+    "source_each_value": true,
+    "record_currency_and_tenor_for_risk_free_rate": true,
+    "record_beta_window_and_benchmark": true,
+    "no_default_market_risk_premium_or_wacc": true,
+    "do_not_invent_market_value_of_debt": true,
+    "no_wacc_calculation_here": true
+  },
+  "provider_candidates": [
+    {
+      "id": "fmp",
+      "connection_state": "not_assessed_for_current_request",
+      "role": "quote candidate; endpoint and ticker entitlement need verification",
+      "official_docs": "https://site.financialmodelingprep.com/developer/docs"
+    },
+    {
+      "id": "alphavantage",
+      "connection_state": "not_assessed_for_current_request",
+      "role": "quote candidate; freshness and endpoint entitlement need verification",
+      "official_docs": "https://www.alphavantage.co/documentation/"
+    },
+    {
+      "id": "massive",
+      "connection_state": "not_assessed_for_current_request",
+      "role": "quote candidate only; a free stock plan is not a forecast or Benzinga entitlement",
+      "official_docs": "https://massive.com/docs/rest/stocks/overview"
+    },
+    {
+      "id": "yfinance",
+      "connection_state": "no_account_required_unofficial",
+      "role": "Personal research fallback; availability and data-use rights are not guaranteed",
+      "official_docs": "https://ranaroussi.github.io/yfinance/"
+    }
+  ],
+  "account_policy": {
+    "create_accounts": false,
+    "purchase_subscriptions": false,
+    "read_credentials_without_authorization": false
+  },
+  "status_policy": {
+    "complete": "All requested observations are source-supported and dated correctly.",
+    "partial": "At least one requested observation is usable; others are null with reasons.",
+    "failed": "No requested observation can be used or upstream identity validation fails."
+  },
+  "connection_profile_policy": {
+    "optional_input_option": "provider_profile_path",
+    "project_profile_example": "config/providers.json",
+    "credential_reference_options": [
+      "credential_file_path",
+      "authorized_credential_env_names"
+    ],
+    "standalone_behavior": "A caller may supply a profile and explicit authorized credential references. No project-root or sibling file is required or automatically loaded.",
+    "runtime_status": "agent_contract_only_no_provider_adapter_or_env_loader",
+    "profile_values_are_secrets": false,
+    "prefer_selected_apis": true,
+    "legacy_web_fallback": "Only when the user explicitly enables it; never silently substitute legacy web observations or saved report numbers.",
+    "availability_proof": "Record selection, credential/configuration state, whether a call was actually attempted, endpoint entitlement and usable observations separately."
+  }
+}

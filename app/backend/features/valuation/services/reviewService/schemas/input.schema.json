@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/reviewService/1.1.0/input.schema.json",
+  "title": "reviewService input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "reviewService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/artifactReference"
+          },
+          "minItems": 1
+        },
+        "previous_review": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "target_artifacts"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "readiness",
+            "numeric",
+            "render",
+            "full"
+          ]
+        },
+        "check_browser": {
+          "type": "boolean"
+        },
+        "check_pdf_layout": {
+          "type": "boolean"
+        },
+        "reuse_unchanged": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

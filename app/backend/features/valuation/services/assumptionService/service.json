@@ -1,0 +1,13 @@
+{
+  "id": "assumptionService",
+  "version": "1.1.0",
+  "description": "Select comparable published forecasts and construct explicitly labelled, source-anchored model assumptions where coverage ends.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [
+    "normalizationService"
+  ],
+  "implementation_status": "agent_contract_only"
+}

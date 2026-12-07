@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.1.0",
+  "service": "orchestrator",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json"
+    },
+    {
+      "id": "valid_failed_example",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json"
+    },
+    {
+      "id": "reject_unknown_input_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_missing_ticker",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/inputs/ticker"
+        }
+      ]
+    },
+    {
+      "id": "reject_history_beyond_configured_limit",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/options/earnings_history_years",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "reject_untyped_upstream_reference",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/inputs/previous_earnings_output",
+          "value": {
+            "path": "previous.json"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject_unsupported_status",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "success"
+        }
+      ]
+    },
+    {
+      "id": "accept_failed_gate_runindex",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/readiness_failed.json"
+    },
+    {
+      "id": "reject_failed_gate_partial_run",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_failed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "partial"
+        }
+      ]
+    },
+    {
+      "id": "reject_failed_gate_report_reuse",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_failed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/reports",
+          "value": [
+            {
+              "id": "old",
+              "kind": "html",
+              "path": "old.html"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reject_gate_bypass_earnings_history_years",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/earnings_history_years",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "reject_gate_bypass_earnings_quarters_count",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/earnings_quarters_count",
+          "value": 7
+        }
+      ]
+    },
+    {
+      "id": "reject_gate_bypass_forecast_years",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/forecast_years",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "reject_gate_bypass_allow_model_forecasts",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/allow_model_forecasts",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_gate_bypass_include_newer_quarters",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/include_newer_quarters",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "reject_executed_valuation_after_gate_failure",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_failed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/stage_results/3/status",
+          "value": "complete"
+        }
+      ]
+    }
+  ]
+}

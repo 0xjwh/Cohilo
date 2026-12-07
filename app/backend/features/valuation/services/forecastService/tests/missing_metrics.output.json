@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.1.0",
+  "service": "forecastService",
+  "run_id": "fictional_forecast_diagnostics",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "security_id": "EXAMPLE:TEST:common",
+    "periods": [
+      {
+        "id": "FY2027",
+        "kind": "fiscal_year",
+        "label": "FY2027",
+        "end_date": "2027-12-31"
+      }
+    ],
+    "points": [
+      {
+        "security_id": "EXAMPLE:TEST:common",
+        "currency": "USD",
+        "period_id": "FY2027",
+        "origin": "published_estimate",
+        "source_ids": [
+          "S-SAMPLE"
+        ],
+        "input_ids": [],
+        "formula_id": null,
+        "rationale": "Fictional sample, for contract tests only.",
+        "id": "P-EPS",
+        "metric": "eps",
+        "value": 1.2,
+        "unit": "currency_per_share",
+        "basis": "unspecified",
+        "status": "rejected"
+      },
+      {
+        "security_id": "EXAMPLE:TEST:common",
+        "currency": "USD",
+        "period_id": "FY2027",
+        "origin": "published_estimate",
+        "source_ids": [
+          "S-SAMPLE"
+        ],
+        "input_ids": [],
+        "formula_id": null,
+        "rationale": "Fictional sample, for contract tests only.",
+        "id": "P-REV",
+        "metric": "revenue",
+        "value": 10,
+        "unit": "currency",
+        "basis": "total revenue",
+        "status": "available"
+      }
+    ],
+    "provider_audit": [
+      {
+        "provider_id": "fictional_manual_source",
+        "transport": "web",
+        "attempt_status": "not_attempted",
+        "attempted_at": null,
+        "source_ids": [],
+        "underlying_estimate_group": null,
+        "independence_status": "unknown",
+        "estimate_as_of": null,
+        "available_period_ids": [],
+        "available_metrics": [],
+        "accepted_point_ids": [],
+        "reason": "No permitted export was supplied for the fictional manual route.",
+        "metric_diagnostics": [
+          {
+            "period_id": "FY2027",
+            "metric": "eps",
+            "status": "not_attempted",
+            "reason": "No permitted export was supplied."
+          },
+          {
+            "period_id": "FY2027",
+            "metric": "revenue",
+            "status": "not_attempted",
+            "reason": "No permitted export was supplied."
+          }
+        ]
+      },
+      {
+        "provider_id": "fictional_forecast_source",
+        "transport": "file_import",
+        "attempt_status": "available",
+        "attempted_at": "2026-11-01T00:00:00Z",
+        "source_ids": [
+          "S-SAMPLE"
+        ],
+        "underlying_estimate_group": null,
+        "independence_status": "unknown",
+        "estimate_as_of": null,
+        "available_period_ids": [
+          "FY2027"
+        ],
+        "available_metrics": [
+          "eps",
+          "revenue"
+        ],
+        "accepted_point_ids": [
+          "P-REV"
+        ],
+        "reason": "Revenue accepted. The EPS figure uses an unspecified accounting basis.",
+        "metric_diagnostics": []
+      }
+    ],
+    "coverage": {
+      "soft_target_provider_count": 4,
+      "accepted_reputable_provider_count": 0,
+      "verified_independent_group_count": 0,
+      "minimum_quality_met": false,
+      "soft_target_met": false,
+      "five_year_published_coverage_complete": false,
+      "gaps": [],
+      "reason": "Single-period test fixture. One provider returned annual revenue and EPS, with EPS excluded from readiness. A second provider supplied no export.",
+      "annual_metric_coverage": []
+    },
+    "account_assessment": [],
+    "missing_fields": [
+      {
+        "field": "points",
+        "reason": "The fictional manual source was not inspected."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "S-SAMPLE",
+      "provider": "fictional_forecast_source",
+      "title": "Fictional sample, for contract tests only.",
+      "url": "https://example.org/fixture",
+      "published_at": null,
+      "accessed_at": "2026-11-01T00:00:00Z"
+    }
+  ],
+  "issues": [
+    {
+      "code": "FICTIONAL_FIXTURE",
+      "severity": "info",
+      "stage": "forecastService",
+      "message": "Contract example only. No live research was performed, and no financial facts are asserted."
+    }
+  ],
+  "artifacts": []
+}

@@ -1,0 +1,4 @@
+src/api/generated.d.ts
+
+# Standalone screen sources retain their native formatting and fixtures.
+src/features/*/web/

@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Authoritative assumption-selection rules. It authorizes justified driver projections; it does not authorize invented forecasts or values chosen to achieve a desired price.",
+  "input_resolution": {
+    "path_base": "submitted_input_json_directory",
+    "normalized_output_schema": "fixtures/normalizationService.output.schema.json",
+    "user_file_schema": "schemas/user_assumptions.schema.json",
+    "user_artifact_service": "user",
+    "validate_upstream_schema": true,
+    "verify_content_hash_when_present": true,
+    "verify_as_of": true,
+    "verify_security_identity": true,
+    "producer_contract_resolution": "Validate the supplied artifact using its declared producer/version and the bundled local producer contract. Do not depend on a sibling service folder or call the producer."
+  },
+  "defaults": {
+    "forecast_years": 5,
+    "scenario_order": [
+      "bear",
+      "base",
+      "bull"
+    ],
+    "model_projections_allowed": false,
+    "investor_hurdle_rates": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "missing_input_policy": "continue_partial",
+    "published_forecast_preference": true,
+    "target_reputable_forecast_providers": 4
+  },
+  "forecast_selection": {
+    "preference_order": [
+      "fresh_comparable_published_estimate",
+      "explicit_missing_value"
+    ],
+    "aggregation": "median_of_comparable_independent_groups",
+    "shared_provider_feed": "Count one underlying group once.",
+    "model_projection_requirements": [],
+    "missing_model_support": "Missing published revenue/EPS annual years fail readiness; no model continuation is allowed.",
+    "one_usable_provider_or_group": "Use the anchor with a reduced evidence grade and a source-shortfall issue; do not fabricate a second group."
+  },
+  "financial_definitions": {
+    "wacc": {
+      "name": "Weighted average cost of capital",
+      "meaning": "Required return for the combined debt and equity funding of the operating business. It discounts operating cash flows; it is not the investor entry-price target return.",
+      "formula": "equity_weight * cost_of_equity + debt_weight * cost_of_debt * (1 - tax_shield_rate)",
+      "component_support": [
+        "Market-value funding weights with dates and definitions",
+        "Risk-free rate, beta and equity risk premium supporting cost of equity",
+        "Borrowing yield or justified credit spread supporting cost of debt",
+        "Relevant tax-shield assumption and limitations"
+      ],
+      "unsupported_proxy": "Allowed only as an explicitly labelled, justified assumption with sensitivity and a reduced evidence grade; never call it a sourced WACC."
+    },
+    "roic": {
+      "name": "Return on invested capital",
+      "meaning": "After-tax operating profit divided by the business capital required to produce it. The future stable ROIC assumption governs how much investment long-term growth needs; it is not the return on the stock.",
+      "historical_formula": "NOPAT / explicitly_defined_invested_capital",
+      "stable_reinvestment_formula": "stable_growth / stable_ROIC",
+      "support": [
+        "Define operating taxes and NOPAT",
+        "Define invested capital, averaging convention, cash exclusions and material accounting adjustments",
+        "Show available historical ROIC and relevant business or industry benchmarks",
+        "Explain the future competitive economics and normalization path",
+        "State uncertainty and compare sensitivity outcomes"
+      ],
+      "unsupported_proxy": "Keep illustrative or unsourced rates visible as assumptions; do not infer accuracy from a precise decimal."
+    }
+  },
+  "calculation_definitions": [
+    {
+      "id": "growth_projection",
+      "expression": "previous_value * (1 + growth_fraction)",
+      "description": "Carry a sourced or previously modelled anchor forward using a separately justified growth assumption."
+    },
+    {
+      "id": "revenue_margin_eps",
+      "expression": "revenue * net_margin / economic_shares",
+      "description": "Keep revenue, margin and dilution assumptions separately identified; retain the accounting basis."
+    },
+    {
+      "id": "wacc",
+      "expression": "equity_weight * cost_of_equity + debt_weight * cost_of_debt * (1 - tax_shield_rate)",
+      "description": "Source or justify each component and verify funding weights sum to one."
+    },
+    {
+      "id": "roic",
+      "expression": "nopat / invested_capital",
+      "description": "Use a consistent, explicit invested-capital definition and timing convention."
+    }
+  ],
+  "prohibitions": [
+    "No arbitrary unsupported financial inputs in research mode",
+    "No relabelling model forecasts as published consensus",
+    "No blending GAAP and adjusted series without a sourced reconciliation",
+    "No choosing assumptions to reach a preferred share price",
+    "No treating WACC, ROIC and investor hurdle rates as interchangeable",
+    "No automatic reuse of the earlier illustrative MU 13% WACC and 12% ROIC; they were unsourced modelling choices, not established market facts"
+  ],
+  "semantic_checks": [
+    "every_new_assumption_has_reason_and_source_anchor_or_explicit_user_origin",
+    "all_forecast_years_and_scenarios_covered_or_explicitly_missing",
+    "all_model_forecasts_have_resolvable_formula_input_and_source_anchor_chain",
+    "WACC_components_and_ROIC_basis_are_disclosed",
+    "no_future_evidence_after_as_of",
+    "source_requirement_flag_matches_independence_counts",
+    "all_financial_numbers_retained_as_point_ids",
+    "no_claim_of_decision_grade_from_shape_validation"
+  ],
+  "standalone_fixture_contracts": {
+    "companyMetaService": "fixtures/companyMetaService.output.schema.json",
+    "earningsReportService": "fixtures/earningsReportService.output.schema.json",
+    "forecastService": "fixtures/forecastService.output.schema.json",
+    "marketDataService": "fixtures/marketDataService.output.schema.json",
+    "normalizationService": "fixtures/normalizationService.output.schema.json"
+  },
+  "forecast_quality_policy": {
+    "soft_target": "At least four accepted reputable forecast publishers.",
+    "minimum_usable_quality": "At least one reputable compatible published estimate group in EVERY required metric/year, after mandatory earnings and two-year actual-baseline checks, permits downstream work. Four publishers remains soft.",
+    "independence": "Count verified independent estimate groups separately; shared or unknown feeds must not be called independent.",
+    "partial_status": "Mandatory readiness passes first. A soft publisher-target shortfall may remain partial; absent required annual forecast cells must stop the run."
+  },
+  "readiness_policy": {
+    "required_state": "passed",
+    "gate_contract": "schemas/common.schema.json#/$defs/readinessGate",
+    "missing_or_failed": "Stop immediately with failed status. No assumptions, valuation, new report or reuse-as-current report. Never fill missing published periods with model projections.",
+    "preserve_upstream_gate_record": true,
+    "soft_provider_target_shortfall": "Partial status is allowed only after all mandatory report and horizon checks pass."
+  }
+}

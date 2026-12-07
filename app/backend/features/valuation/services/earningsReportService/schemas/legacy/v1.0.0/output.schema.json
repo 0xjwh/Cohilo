@@ -1,0 +1,569 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/earningsReportService/output.schema.json",
+  "title": "earningsReportService output",
+  "description": "One strict JSON object. Unknown required values are null with reasons. Shape validation does not verify evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "service": {
+      "const": "earningsReportService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "security_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/period"
+          }
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/point"
+          }
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "report_identity": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "issuer_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "document_type": {
+                    "enum": [
+                      "annual_report",
+                      "quarterly_report",
+                      "earnings_release",
+                      "earnings_transcript",
+                      "presentation",
+                      "filing",
+                      "other"
+                    ]
+                  },
+                  "primary_period_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "official_document_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "issuer_id",
+                  "document_type",
+                  "primary_period_id",
+                  "official_document_id"
+                ]
+              },
+              "document": {
+                "$ref": "common.schema.json#/$defs/document"
+              },
+              "covered_period_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "processing": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "content_changed": {
+                    "anyOf": [
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "document_action": {
+                    "enum": [
+                      "download_new",
+                      "reuse",
+                      "archive_and_replace",
+                      "not_available"
+                    ]
+                  },
+                  "summary_action": {
+                    "enum": [
+                      "create",
+                      "reuse",
+                      "resummarize",
+                      "not_available"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "new_document_validated": {
+                    "type": "boolean"
+                  },
+                  "original_artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "summary_artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "previous_original_archive_artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "previous_summary_archive_artifact_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "content_changed",
+                  "document_action",
+                  "summary_action",
+                  "reason",
+                  "new_document_validated",
+                  "original_artifact_id",
+                  "summary_artifact_id",
+                  "previous_original_archive_artifact_id",
+                  "previous_summary_archive_artifact_id"
+                ],
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "summary_action": {
+                          "const": "reuse"
+                        }
+                      },
+                      "required": [
+                        "summary_action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "content_changed": {
+                          "const": false
+                        },
+                        "document_action": {
+                          "const": "reuse"
+                        },
+                        "original_artifact_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "summary_artifact_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "previous_original_archive_artifact_id": {
+                          "const": null
+                        },
+                        "previous_summary_archive_artifact_id": {
+                          "const": null
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "document_action": {
+                          "const": "reuse"
+                        }
+                      },
+                      "required": [
+                        "document_action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "content_changed": {
+                          "const": false
+                        },
+                        "original_artifact_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "previous_original_archive_artifact_id": {
+                          "const": null
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "document_action": {
+                          "const": "archive_and_replace"
+                        }
+                      },
+                      "required": [
+                        "document_action"
+                      ]
+                    },
+                    "then": {
+                      "properties": {
+                        "content_changed": {
+                          "const": true
+                        },
+                        "new_document_validated": {
+                          "const": true
+                        },
+                        "original_artifact_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "previous_original_archive_artifact_id": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "summary_action": {
+                          "const": "resummarize"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "overview": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/claim"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "revenue_and_segments": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "margins": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "cash_flow_and_capex": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "cash_and_debt": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "shares_sbc_and_dilution": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "management_guidance": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "one_off_items": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "risks": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "valuation_implications": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      },
+                      "financial_point_ids": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "uniqueItems": true
+                      },
+                      "unavailable_topics": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "properties": {
+                            "topic": {
+                              "enum": [
+                                "overview",
+                                "revenue_and_segments",
+                                "margins",
+                                "cash_flow_and_capex",
+                                "cash_and_debt",
+                                "shares_sbc_and_dilution",
+                                "management_guidance",
+                                "one_off_items",
+                                "risks",
+                                "valuation_implications"
+                              ]
+                            },
+                            "reason": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "topic",
+                            "reason"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "overview",
+                      "revenue_and_segments",
+                      "margins",
+                      "cash_flow_and_capex",
+                      "cash_and_debt",
+                      "shares_sbc_and_dilution",
+                      "management_guidance",
+                      "one_off_items",
+                      "risks",
+                      "valuation_implications",
+                      "financial_point_ids",
+                      "unavailable_topics"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "unavailable_reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "report_identity",
+              "document",
+              "covered_period_ids",
+              "processing",
+              "summary",
+              "unavailable_reason"
+            ]
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "requested_completed_years": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "completed_fiscal_year_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "newer_fiscal_quarter_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "requested_completed_years",
+            "completed_fiscal_year_ids",
+            "newer_fiscal_quarter_ids",
+            "complete",
+            "reason"
+          ]
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "security_id",
+        "periods",
+        "points",
+        "reports",
+        "coverage",
+        "missing_fields"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.1.0",
+  "service": "earningsReportService",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json"
+    },
+    {
+      "id": "valid_unavailable_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json"
+    },
+    {
+      "id": "reject_unknown_input",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_service",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "wrongService"
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_upstream",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/inputs/company_metadata/service",
+          "value": "valuationService"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_output_data",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_six_year_history",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/history_years",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "reject_untyped_previous_output",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/inputs/previous_output",
+          "value": "previous.json"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_cache_setting",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/options/assume_unchanged_without_fetch",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "valid_unchanged_document_reuse",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/reused_document.json"
+    },
+    {
+      "id": "reject_archive_on_unchanged_reuse",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/reused_document.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/reports/0/processing/previous_original_archive_artifact_id",
+          "value": "wrong-archive"
+        }
+      ]
+    },
+    {
+      "id": "reject_invalid_document_hash",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/reused_document.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/reports/0/document/content_hash",
+          "value": "not-sha256"
+        }
+      ]
+    },
+    {
+      "id": "reject_archiving_unvalidated_replacement",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/reused_document.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/reports/0/processing/document_action",
+          "value": "archive_and_replace"
+        },
+        {
+          "op": "replace",
+          "path": "/data/reports/0/processing/content_changed",
+          "value": true
+        },
+        {
+          "op": "replace",
+          "path": "/data/reports/0/processing/summary_action",
+          "value": "resummarize"
+        },
+        {
+          "op": "replace",
+          "path": "/data/reports/0/processing/previous_original_archive_artifact_id",
+          "value": "old-original"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0.0",
+  "service": "companyMetaService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "complete",
+  "data": {
+    "company": {
+      "id": "fixture-company",
+      "legal_name": "Fictional Example Memory Company",
+      "fiscal_year_end": "31 August",
+      "notes": [
+        "Synthetic contract fixture; not a real company."
+      ]
+    },
+    "security": {
+      "id": "fixture-security",
+      "company_id": "fixture-company",
+      "ticker": "EXAMPLE",
+      "exchange": "XNAS",
+      "security_type": "common_equity",
+      "price_currency": "USD",
+      "reporting_currency": "USD",
+      "notes": [
+        "Fictional security used only to validate contracts."
+      ]
+    },
+    "identity_resolution": {
+      "status": "resolved",
+      "candidates": [],
+      "reason": "Fictional identity resolved within this isolated contract fixture."
+    },
+    "fiscal_calendar": {
+      "year_end_rule": "31 August in this fictional example.",
+      "last_completed_fiscal_year": {
+        "id": "FY2026",
+        "kind": "fiscal_year",
+        "label": "Synthetic FY2026",
+        "end_date": "2026-08-31"
+      },
+      "future_fiscal_years": [
+        {
+          "id": "FY2027",
+          "kind": "forecast_year",
+          "label": "Synthetic FY2027",
+          "end_date": "2027-08-31"
+        },
+        {
+          "id": "FY2028",
+          "kind": "forecast_year",
+          "label": "Synthetic FY2028",
+          "end_date": "2028-08-31"
+        },
+        {
+          "id": "FY2029",
+          "kind": "forecast_year",
+          "label": "Synthetic FY2029",
+          "end_date": "2029-08-31"
+        },
+        {
+          "id": "FY2030",
+          "kind": "forecast_year",
+          "label": "Synthetic FY2030",
+          "end_date": "2030-08-31"
+        },
+        {
+          "id": "FY2031",
+          "kind": "forecast_year",
+          "label": "Synthetic FY2031",
+          "end_date": "2031-08-31"
+        }
+      ],
+      "source_ids": [
+        "SYN_FILINGS"
+      ],
+      "reason": "Synthetic fixed dates, not an issuer calendar."
+    },
+    "business_profile": {
+      "description": "Fictional memory manufacturer used for contract examples.",
+      "segments": [],
+      "claims": [
+        {
+          "text": "Fictional company profile.",
+          "point_ids": [],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "claim_type": "analytical_judgment"
+        }
+      ],
+      "reason": "Not actual company research."
+    },
+    "missing_fields": []
+  },
+  "sources": [
+    {
+      "id": "SYN_FILINGS",
+      "provider": "Synthetic issuer",
+      "title": "Synthetic contract fixture; not market evidence",
+      "url": "https://example.invalid/SYN_FILINGS",
+      "published_at": "2026-10-20T12:00:00Z",
+      "accessed_at": "2026-11-01T00:00:00Z",
+      "source_type": "filing"
+    }
+  ],
+  "issues": [
+    {
+      "code": "SYNTHETIC_FIXTURE",
+      "severity": "info",
+      "stage": "contract_fixture",
+      "message": "Fictional companyMetaService contract fixture only; no real issuer, quote, analyst estimate or executed provider request is represented."
+    }
+  ],
+  "artifacts": []
+}

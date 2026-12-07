@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "service": "marketDataService",
+  "run_id": "fictional_fixture_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "failed",
+  "data": {
+    "security_id": null,
+    "quote": null,
+    "quote_context": {
+      "price_type": "unavailable",
+      "market_state": "unknown",
+      "quote_timestamp": null,
+      "exchange_timezone": null,
+      "price_currency": null,
+      "reason": "Fictional upstream example does not resolve a real security."
+    },
+    "capital_market_inputs": {
+      "risk_free_rate": null,
+      "equity_risk_premium": null,
+      "beta": null,
+      "cost_of_debt": null,
+      "tax_rate": null,
+      "equity_market_value": null,
+      "debt_market_value": null
+    },
+    "input_definitions": [],
+    "missing_fields": [
+      {
+        "field": "quote",
+        "reason": "No resolved security or live quote was requested in this fixture."
+      },
+      {
+        "field": "capital_market_inputs",
+        "reason": "No source-supported capital-market observations were supplied."
+      }
+    ]
+  },
+  "sources": [],
+  "issues": [
+    {
+      "code": "FICTIONAL_FIXTURE",
+      "severity": "info",
+      "stage": "marketDataService",
+      "message": "Contract example only. No live research was performed, and no financial facts are asserted."
+    }
+  ],
+  "artifacts": []
+}

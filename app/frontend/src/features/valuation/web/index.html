@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Valuation Desk · Cohilo</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="review-tables.css">
+  <link rel="stylesheet" href="forecast-review.css">
+  <script defer src="review-tables.js"></script>
+  <script defer src="forecast-review.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- workspace-navigation -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbol-library" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5.5c3.2-1.5 5.9-1.1 9 1 3.1-2.1 5.8-2.5 9-1v13c-3.2-1.5-5.9-1.1-9 1-3.1-2.1-5.8-2.5-9-1zM12 6.5v13"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.8 10a8.3 8.3 0 1 1 1.4 7M4 4.5v5.8h5.8M12 7.5V12l3 1.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.7" cy="10.7" r="6.4"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8.5 12H16M8.5 16H14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15 20 4M12 4h8v8M8 5H4v15h15v-4"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-5m5 5V5m5 11V8"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main">Skip to research</a>
+  <div class="layout">
+    <aside id="sidebar" aria-label="Research history">
+      <div class="brand-row"><a class="brand" href="./" aria-label="Valuation Desk home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Valuation Desk</span></a><button id="close-menu" class="icon-button mobile-only" aria-label="Close history"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <div class="library">
+        <div class="library-heading"><h2><svg class="icon"><use href="#i-history"/></svg> Estimation history</h2><span id="record-count" class="count"></span></div>
+        <label class="search"><svg class="icon"><use href="#i-search"/></svg><input id="history-search" type="search" placeholder="Find ticker or run" aria-label="Filter saved research by ticker, company or run" autocomplete="off"></label>
+        <nav id="history" aria-label="Saved research runs"></nav>
+      </div>
+      <div class="sidebar-footer"><span class="device"><svg class="icon"><use href="#i-screen"/></svg></span><div><strong>Cohilo</strong><span>EvaluationTool</span></div></div>
+    </aside>
+    <button id="shade" class="shade" hidden aria-label="Close history"></button>
+    <main id="main" tabindex="-1">
+      <header class="topbar">
+        <button id="open-menu" class="icon-button mobile-only" aria-label="Show estimation history" aria-expanded="false" aria-controls="sidebar"><svg class="icon"><use href="#i-menu"/></svg></button>
+        <div class="breadcrumbs"><svg class="icon"><use href="#i-book"/></svg><span>Workspace</span><span class="crumb-separator">/</span><strong>Research</strong></div>
+        <button id="new-request" class="primary"><svg class="icon"><use href="#i-plus"/></svg>New estimation</button>
+      </header>
+      <div id="workspace" class="workspace" aria-busy="true"><p class="loading">Loading saved research…</p></div>
+      <noscript>Enable JavaScript to browse saved research and create an estimation.</noscript>
+    </main>
+  </div>
+  <dialog id="request-dialog" aria-labelledby="request-title">
+    <form id="request-form">
+      <div class="dialog-heading"><span class="dialog-icon"><svg class="icon"><use href="#i-plus"/></svg></span><button id="close-dialog" class="icon-button" type="button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <h2 id="request-title">New estimation</h2>
+      <p>Create a research request and open its workspace.</p>
+      <label for="ticker">Ticker symbol</label>
+      <input id="ticker" name="ticker" maxlength="20" placeholder="e.g. MU or BRK.B" title="Enter a ticker of up to 20 characters, such as MU or BRK.B." autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <p id="request-error" class="error-message" role="alert" hidden></p>
+      <button id="submit-request" type="submit" class="primary">Create request<svg class="icon"><use href="#i-arrow"/></svg></button>
+    </form>
+  </dialog>
+  <div id="notice" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

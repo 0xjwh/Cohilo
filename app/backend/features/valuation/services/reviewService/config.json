@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "description": "Review gates specify what the agent checks; schema validation is only one gate.",
+  "modes": [
+    "readiness",
+    "numeric",
+    "render",
+    "full"
+  ],
+  "provider_policy": {
+    "target": 4,
+    "soft_target": true,
+    "minimum_usable_provider_count": 1,
+    "count_independent_feeds_separately": true,
+    "quality_before_provider_count": true
+  },
+  "blockers": [
+    "corrupt_arithmetic",
+    "mixed_security",
+    "unresolved_references",
+    "incompatible_accounting_basis",
+    "stale_edited_calculation",
+    "missing_required_source_labels",
+    "missing_required_annual_report",
+    "missing_required_fiscal_quarter",
+    "missing_published_annual_revenue_or_eps",
+    "incompatible_forecast_basis_or_timestamp"
+  ],
+  "partial_conditions": [
+    "provider_target_unmet",
+    "browser_or_pdf_review_not_performed"
+  ],
+  "navigation_checks": [
+    "number_to_detail",
+    "exact_origin_return",
+    "contents",
+    "pdf_outline",
+    "pdf_return_links",
+    "appendix_expansion"
+  ],
+  "export_checks": [
+    "original_quote_immutable",
+    "dependent_values_recalculated",
+    "edited_JSON_matches_view",
+    "saved_HTML_reopens",
+    "reset_restores_baseline",
+    "copy_export_matches_revision"
+  ],
+  "unverified_checks_must_not_be_passed": true,
+  "readiness_mode": {
+    "position": "after earnings/forecast sources, before normalization/assumptions/valuation/report",
+    "contract": "schemas/common.schema.json#/$defs/readinessGate",
+    "required_annual_reports": 5,
+    "required_quarters": 8,
+    "published_forecast_years": 5,
+    "metrics": [
+      "revenue",
+      "eps"
+    ],
+    "failure": "failed envelope + blocked release + exact missing requirements; no downstream continuation",
+    "reputable_groups_per_metric_year": 1,
+    "provider_target_remains_soft": true,
+    "required_annual_actual_years": 2,
+    "actual_metrics": [
+      "revenue",
+      "GAAP_diluted_EPS"
+    ]
+  }
+}

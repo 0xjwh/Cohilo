@@ -1,0 +1,13 @@
+{
+  "id": "earningsReportService",
+  "version": "1.1.0",
+  "description": "Retrieve original issuer reports and produce valuation-relevant summaries with document-version caching.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [
+    "companyMetaService"
+  ],
+  "implementation_status": "agent_contract_only"
+}

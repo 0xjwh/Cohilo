@@ -1,0 +1,15 @@
+{
+  "id": "reportService",
+  "version": "1.1.0",
+  "description": "Produce one traceable report view and matching navigable HTML/PDF.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [
+    "normalizationService",
+    "assumptionService",
+    "valuationService"
+  ],
+  "implementation_status": "agent_contract_only"
+}

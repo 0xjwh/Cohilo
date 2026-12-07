@@ -1,0 +1,498 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Provider capability and acquisition policy. Endpoint listings are not proof of user access, source independence or five-year forward coverage.",
+  "defaults": {
+    "forecast_years": 5,
+    "metrics": [
+      "eps",
+      "revenue",
+      "fcf"
+    ],
+    "soft_target_reputable_providers": 4,
+    "minimum_accepted_quality_sources": 1,
+    "prefer_api": true,
+    "perform_account_assessment": true,
+    "required_access_channels": [
+      "api",
+      "website"
+    ]
+  },
+  "upstream_policy": {
+    "required_service": "companyMetaService",
+    "validate_schema": true,
+    "validate_hash_when_present": true,
+    "require_resolved_security": true,
+    "check_as_of": true
+  },
+  "evidence_policy": {
+    "keep_raw_provider_observations": true,
+    "normalize_here": false,
+    "aggregate_here": false,
+    "do_not_generate_model_forecasts": true,
+    "compare_period_basis_currency_security_before_acceptance": true,
+    "record_provider_feed_and_independence_separately": true,
+    "unknown_feed_is_not_verified_independent": true,
+    "management_guidance_owned_by": "earningsReportService",
+    "soft_target_failure": "A four-publisher shortfall may remain visible only when at least one reputable compatible published group covers every required metric/year. Missing mandatory horizon coverage fails readiness."
+  },
+  "horizon_policy": {
+    "request_next_five_issuer_fiscal_years": true,
+    "record_actual_available_years": true,
+    "five_year_growth_rate_is_not_five_annual_estimates": true,
+    "no_quarter_to_annual_substitution": true,
+    "missing_future_years": "Explicit gap with reason; fail mandatory readiness. Model extrapolation cannot fill required published annual revenue/EPS years."
+  },
+  "cross_check_policy": {
+    "metrics": [
+      "eps",
+      "revenue"
+    ],
+    "scope": "Compare observations separately for each metric in each requested issuer fiscal year.",
+    "target_independent_comparable_groups_per_cell": 2,
+    "second_group_required_for_readiness": false,
+    "comparison": "Align security, fiscal period, currency, units, EPS basis and statistic. Show each source's value and date. Record differences and date mismatches without averaging the figures.",
+    "outcomes": {
+      "independently_compared": "At least two documented independent estimate groups provide comparable observations. Show whether their values agree or differ.",
+      "single_source": "Only one publisher provides a usable figure.",
+      "shared_feed": "The comparable observations trace to one underlying dataset.",
+      "independence_unknown": "Comparable figures are published by multiple sources but the relationship between their datasets is unresolved.",
+      "missing": "No usable figure is available for this metric and period."
+    },
+    "unusable_comparisons": "List any additional figures with unresolved or incompatible definitions separately, including the reason they were excluded.",
+    "provider_breakdown": {
+      "rows": "every selected provider for each requested fiscal year",
+      "columns": [
+        "eps",
+        "revenue"
+      ],
+      "cell": "Show the source value, status and evidence-backed reason for each missing or excluded figure. Distinguish an inspected empty year from a locked year and from a source the run never inspected."
+    }
+  },
+  "provider_registry": [
+    {
+      "id": "fmp",
+      "role": "preferred_conditional_pilot",
+      "account_state": "user_supplied_key_tested",
+      "entitlement_status": "endpoint_symbol_dependent",
+      "official_docs_url": "https://site.financialmodelingprep.com/developer/docs/stable/financial-estimates",
+      "rate_limit": {
+        "calls": 250,
+        "window_seconds": 86400,
+        "scope": "published free-plan quota; actual endpoint entitlement and remaining quota are unknown",
+        "official_source": "https://site.financialmodelingprep.com/pricing-plans",
+        "last_verified": "2026-11-01",
+        "verification": "primary_documentation_checked"
+      },
+      "capability": "Annual and quarterly financial estimates are offered.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "Confirm MU, metric and horizon access with the chosen key before selecting it.",
+        "The pricing phrase 'five years' describes historical coverage, not a promise of five future annual estimates.",
+        "Symbol, period and limit access can be restricted."
+      ],
+      "licensing_status": "Personal API access is not a general display/redistribution license; FMP states a separate agreement is required.",
+      "licensing_source": "https://site.financialmodelingprep.com/pricing-plans",
+      "last_verified": "2026-11-01",
+      "latest_authorized_test_date": "2026-11-16",
+      "run_specific_access": "See the current saved API diagnostic for tested endpoint/symbol/status and horizon; no key values are stored here.",
+      "assessment_reference": "provider-comparison.json#/providers/fmp"
+    },
+    {
+      "id": "alphavantage",
+      "role": "second_candidate",
+      "account_state": "user_supplied_key_tested",
+      "entitlement_status": "endpoint_symbol_dependent",
+      "official_docs_url": "https://www.alphavantage.co/documentation/#earnings-estimates",
+      "rate_limit": {
+        "calls": 25,
+        "window_seconds": 86400,
+        "scope": "published free-plan quota; actual endpoint entitlement and remaining quota are unknown",
+        "official_source": "https://www.alphavantage.co/premium/",
+        "last_verified": "2026-11-01",
+        "verification": "primary_documentation_checked"
+      },
+      "capability": "EARNINGS_ESTIMATES is documented for annual and quarterly EPS/revenue with analyst counts and revisions.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "The current documentation does not guarantee five future annual estimates.",
+        "Do not assert universal premium-only access or free entitlement without a key-specific check."
+      ],
+      "last_verified": "2026-11-01",
+      "latest_authorized_test_date": "2026-11-16",
+      "run_specific_access": "See the current saved API diagnostic for tested endpoint/symbol/status and horizon; no key values are stored here.",
+      "assessment_reference": "provider-comparison.json#/providers/alphavantage"
+    },
+    {
+      "id": "finnhub",
+      "role": "assess_if_pilot_leaves_useful_gaps",
+      "account_state": "not_assessed_for_current_request",
+      "entitlement_status": "not_tested",
+      "official_docs_url": "https://github.com/Finnhub-Stock-API/finnhub-js",
+      "rate_limit": {
+        "calls": null,
+        "window_seconds": null,
+        "scope": "Plan-specific; confirm with current official pricing or authorized account.",
+        "official_source": "https://finnhub.io/pricing",
+        "last_verified": "2026-11-01",
+        "verification": "Current pricing page was not machine-readable in this review; the commonly quoted free 60/minute limit is not treated as confirmed entitlement."
+      },
+      "capability": "Official SDK offers EPS, revenue, FCF, operating cash flow and capex estimate methods.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "An SDK method does not establish free-plan access.",
+        "Confirm forecast years, field definitions and quota before use."
+      ],
+      "last_verified": "2026-11-01",
+      "assessment_reference": "provider-comparison.json#/providers/finnhub"
+    },
+    {
+      "id": "yfinance",
+      "role": "no_account_personal_research_fallback",
+      "account_state": "no_account_required",
+      "entitlement_status": "not_applicable",
+      "official_docs_url": "https://ranaroussi.github.io/yfinance/reference/yfinance.analysis.html",
+      "rate_limit": null,
+      "capability": "Documented EPS/revenue estimate indices are current/next quarter and current/next year.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "Unofficial library; not endorsed or vetted by Yahoo.",
+        "The +5y growth field is not five annual EPS/revenue forecasts.",
+        "Availability, throttling and future behavior are not guaranteed.",
+        "Project documentation says Yahoo's API is intended for personal use."
+      ],
+      "licensing_source": "https://ranaroussi.github.io/yfinance/",
+      "last_verified": "2026-11-01",
+      "assessment_reference": "provider-comparison.json#/providers/yfinance"
+    },
+    {
+      "id": "eodhd",
+      "role": "optional_candidate_after_need_is_demonstrated",
+      "account_state": "not_assessed_for_current_request",
+      "entitlement_status": "not_tested",
+      "official_docs_url": "https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits",
+      "rate_limit": {
+        "calls": 20,
+        "window_seconds": 86400,
+        "scope": "published free-plan quota; actual endpoint entitlement and remaining quota are unknown",
+        "official_source": "https://eodhd.com/financial-apis/stock-etfs-fundamental-data-feeds",
+        "last_verified": "2026-11-01",
+        "verification": "primary_documentation_checked"
+      },
+      "capability": "Earnings trends include EPS/revenue consensus and revisions; documented horizon labels are 0q,+1q,0y,+1y.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "Endpoint and instrument coverage depends on plan.",
+        "Historical trend records are not five future annual forecasts.",
+        "Confirm personal versus business use rights."
+      ],
+      "last_verified": "2026-11-01",
+      "assessment_reference": "provider-comparison.json#/providers/eodhd"
+    },
+    {
+      "id": "massive",
+      "role": "quote_source_only_without_paid_partner_entitlement",
+      "account_state": "not_assessed_for_current_request",
+      "entitlement_status": "not_tested",
+      "official_docs_url": "https://massive.com/docs/rest/partners/benzinga/earnings",
+      "rate_limit": null,
+      "capability": "Benzinga earnings events offer period-specific EPS/revenue estimates and GAAP/adjusted method fields through a separate paid expansion.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "A free Massive quote plan is not a forecast source or Benzinga entitlement.",
+        "Earnings-event estimates and analyst price targets are not a five-year annual consensus grid."
+      ],
+      "last_verified": "2026-11-01",
+      "assessment_reference": "provider-comparison.json#/providers/massive"
+    },
+    {
+      "id": "institutional_licensed_feed",
+      "role": "optional_only_with_explicit_user_budget_and_access",
+      "account_state": "not_assessed_for_current_request",
+      "entitlement_status": "not_tested",
+      "official_docs_url": "https://www.spglobal.com/market-intelligence/en/solutions/products/sp-capital-iq-pro",
+      "rate_limit": null,
+      "capability": "Institutional estimate feeds may offer deeper coverage and explicit definitions under a suitable license.",
+      "horizon_guarantee": null,
+      "limitations": [
+        "No access or price is assumed.",
+        "Syndicated websites showing the same S&P/FactSet feed do not create independent forecasts.",
+        "Verify export, storage, display and redistribution rights for intended software use."
+      ],
+      "last_verified": "2026-11-01",
+      "assessment_reference": "provider-comparison.json#/providers/institutional_licensed_feed"
+    },
+    {
+      "id": "fiscal_ai",
+      "role": "optional_five_year_street_consensus_coverage_test",
+      "access_method": "api",
+      "selection_owner": "caller_provider_profile",
+      "account_state": "not_assessed_for_current_request",
+      "entitlement_status": "not_tested",
+      "official_docs_url": "https://docs.fiscal.ai/docs/api-reference",
+      "coverage_docs_url": "https://docs.fiscal.ai/docs/introduction",
+      "api_request": {
+        "method": "GET",
+        "base_url": "https://api.fiscal.ai",
+        "path": "/v1/company/estimates/street",
+        "credential_header": "X-Api-Key",
+        "credential_value_source": "explicitly_authorized_provider_profile_credential_env",
+        "default_history": false
+      },
+      "rate_limit": null,
+      "capability": "Street Consensus distributes Zacks sell-side annual/quarterly forecasts. Documentation describes up to five future fiscal years for EPS; actual company/metric coverage must be tested.",
+      "horizon_guarantee": null,
+      "underlying_dataset": "Zacks Investment Research Street Consensus",
+      "independence_status": "Verify against other accepted sources; a new website or API is not automatically another independent feed.",
+      "excluded_route": "/v1/company/estimates is Agentic Consensus, built from guidance/model/AI estimates; it cannot replace published Street forecasts in the active gate.",
+      "limitations": [
+        "A personal/non-commercial plan does not include Street Consensus. Other keys still need the relevant plan/symbol access.",
+        "Five years of consensus revision history is distinct from five future annual EPS/revenue periods.",
+        "Require issuer fiscal period mapping, units, currency, EPS basis and truthful publication/observation timing for every accepted cell.",
+        "No provider account, subscription purchase or credential access is authorized merely by this configuration."
+      ],
+      "required_attribution": {
+        "text": "Data provided by Zacks Investment Research, Inc., www.zacksdata.com",
+        "url": "https://www.zacksdata.com"
+      },
+      "licensing_status": "Confirm the entitled product and permitted storage/display; preserve the required Zacks credit.",
+      "last_verified": "2026-11-30",
+      "assessment_reference": "provider-comparison.json#/providers/fiscal_ai"
+    },
+    {
+      "id": "visible_alpha",
+      "role": "optional_licensed_consensus_export_coverage_test",
+      "access_method": "licensed_export",
+      "selection_owner": "caller_provider_profile",
+      "account_state": "not_assessed_for_current_request",
+      "entitlement_status": "not_tested",
+      "official_docs_url": "https://www.spglobal.com/market-intelligence/en/solutions/products/visible-alpha-data-services",
+      "coverage_docs_url": "https://www.spglobal.com/market-intelligence/en/solutions/visible-alpha",
+      "rate_limit": null,
+      "capability": "Visible Alpha offers granular sell-side consensus and broker estimates. Official delivery options include API, data feed and Snowflake; this project initially accepts an explicitly authorized licensed export/sample.",
+      "horizon_guarantee": null,
+      "underlying_dataset": "S&P Global Visible Alpha consensus; retain the actual vendor dataset and contributor definitions from the supplied evidence.",
+      "independence_status": "Verify the dataset/contributors against other feeds; S&P ownership, publisher count and consensus-group independence are separate facts.",
+      "limitations": [
+        "No public live endpoint, authentication scheme, subscription or user entitlement is assumed.",
+        "A licensed sample is coverage-test evidence only until security, snapshot, forecast periods, values, units and accounting bases are verified.",
+        "Require five actual future annual EPS/revenue periods; product-level long-term coverage is not a per-company guarantee.",
+        "Preserve original licensed evidence and confirm storage/display rights before using or distributing it."
+      ],
+      "licensing_status": "Accept only a user-authorized vendor sample/export under its actual license. Add API integration only with the applicable licensed documentation and explicit authorization.",
+      "last_verified": "2026-11-30",
+      "assessment_reference": "provider-comparison.json#/providers/visible_alpha"
+    },
+    {
+      "id": "equibles",
+      "access_method": "api",
+      "official_docs_url": "https://equibles.com/analyst-estimates-api",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/equibles"
+    },
+    {
+      "id": "stock_analysis",
+      "access_method": "public_website",
+      "official_docs_url": "https://stockanalysis.com",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/stock_analysis"
+    },
+    {
+      "id": "fintel",
+      "access_method": "manual_website",
+      "official_docs_url": "https://fintel.io",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/fintel"
+    },
+    {
+      "id": "chartmill",
+      "access_method": "manual_website",
+      "official_docs_url": "https://www.chartmill.com/subscription",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/chartmill"
+    },
+    {
+      "id": "business_quant",
+      "access_method": "manual_website",
+      "official_docs_url": "https://businessquant.com/login",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/business_quant"
+    },
+    {
+      "id": "moomoo",
+      "access_method": "api",
+      "official_docs_url": "https://open.moomoo.com/api/quote/financials/quote-financials-estimate",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/moomoo"
+    },
+    {
+      "id": "stocknear",
+      "access_method": "provider_connector",
+      "official_docs_url": "https://stocknear.com/mcp",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/stocknear"
+    },
+    {
+      "id": "tenet",
+      "access_method": "manual_website",
+      "official_docs_url": "https://tenetinvesting.com/",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/tenet"
+    },
+    {
+      "id": "marketscreener",
+      "access_method": "manual_website",
+      "official_docs_url": "https://www.marketscreener.com/",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/marketscreener"
+    },
+    {
+      "id": "tikr",
+      "access_method": "manual_website",
+      "official_docs_url": "https://www.tikr.com/pricing",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/tikr"
+    },
+    {
+      "id": "koyfin",
+      "access_method": "manual_website",
+      "official_docs_url": "https://www.koyfin.com/help/actuals-consensus/",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/koyfin"
+    },
+    {
+      "id": "seeking_alpha",
+      "access_method": "manual_website",
+      "official_docs_url": "https://seekingalpha.com",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/seeking_alpha"
+    },
+    {
+      "id": "zacks",
+      "access_method": "licensed_export",
+      "official_docs_url": "https://zacksdata.com/datasets/consensus-data/",
+      "horizon_guarantee": null,
+      "assessment_reference": "provider-comparison.json#/providers/zacks"
+    }
+  ],
+  "account_recommendation_order": [
+    {
+      "provider_id": "equibles",
+      "condition": "Free personal API candidate with documented analyst estimates. Test all five issuer years for both requested metrics; retain any gaps."
+    },
+    {
+      "provider_id": "fmp",
+      "condition": "Before subscribing, request a dated sample from the intended plan for the requested ticker and check it offline with tools/check_forecast_coverage.py --fmp-sample. Confirm account access separately during an authorized API test."
+    },
+    {
+      "provider_id": "alphavantage",
+      "condition": "Assess the documented estimate endpoint as a second candidate after FMP's actual coverage is known."
+    },
+    {
+      "provider_id": "finnhub",
+      "condition": "Consider only when its authorized estimate entitlement fills a specific gap."
+    },
+    {
+      "provider_id": "eodhd",
+      "condition": "Consider when its coverage or revisions add useful evidence; do not expect five annual future estimates by default."
+    },
+    {
+      "provider_id": "institutional_licensed_feed",
+      "condition": "Discuss only after a budget and intended software/data-use rights are specified."
+    },
+    {
+      "provider_id": "fiscal_ai",
+      "condition": "Optional coverage test only after explicit selection and authorized existing Street Consensus access. Confirm five annual EPS/revenue periods for the target security; do not substitute Agentic Consensus or buy access."
+    },
+    {
+      "provider_id": "visible_alpha",
+      "condition": "Optional coverage test using an explicitly supplied authorized licensed sample/export. Assess actual five-year coverage before considering any separately authorized licensed API integration."
+    }
+  ],
+  "excluded_roles": [
+    {
+      "id": "sec_edgar",
+      "reason": "Issuer actuals and filings, not an independent analyst forecast source.",
+      "owner": "earningsReportService"
+    },
+    {
+      "id": "massive_free_quotes",
+      "reason": "Market price data, not a forecast dataset.",
+      "owner": "marketDataService"
+    }
+  ],
+  "account_policy": {
+    "create_accounts": false,
+    "purchase_subscriptions": false,
+    "assume_existing_keys": false,
+    "read_credentials_without_authorization": false,
+    "user_choice_before_acquisition": true
+  },
+  "status_policy": {
+    "complete": "All requested fields/periods are published and usable; the soft provider target may still be below target only if explicitly disclosed.",
+    "partial": "At least one quality source supplies a requested forecast, but provider/year/metric gaps remain.",
+    "failed": "No usable requested forecast or upstream identity validation fails."
+  },
+  "connection_profile_policy": {
+    "optional_input_option": "provider_profile_path",
+    "project_profile_example": "config/providers.json",
+    "credential_reference_options": [
+      "credential_file_path",
+      "authorized_credential_env_names"
+    ],
+    "standalone_behavior": "A caller may supply a profile and explicit authorized credential references. No project-root or sibling file is required or automatically loaded.",
+    "runtime_status": "agent_contract_only_no_provider_adapter_or_env_loader",
+    "profile_values_are_secrets": false,
+    "prefer_selected_apis": true,
+    "legacy_web_fallback": "Only when the user explicitly enables it; never silently substitute legacy web observations or saved report numbers.",
+    "availability_proof": "Record selection, credential/configuration state, whether a call was actually attempted, endpoint entitlement and usable observations separately.",
+    "website_routes": "Check selected public_website and manual_website pages during requested research. Start signed out with a web reader and use an available ordinary browser when the reader is blocked or incomplete. Record each method, URL, time and observed result. Require an explicitly connected user browser for existing-session access. Preserve optional licensed_sample requirements for vendor exports.",
+    "current_provider_comparison": "provider-comparison.json",
+    "future_budget": "The supplied profile owns the current aggregate spending limits and free-only selection. Assess paid options separately from any current run.",
+    "required_access_channels": [
+      "api",
+      "website"
+    ],
+    "api_result_can_skip_websites": false,
+    "browser_access_policy_path": "config/browser_access.json"
+  },
+  "required_horizon_policy": {
+    "published_annual_periods": 5,
+    "metrics": [
+      "revenue",
+      "eps"
+    ],
+    "minimum_reputable_estimate_groups_per_cell": 1,
+    "compatible_bases_and_timestamps_required": true,
+    "growth_rate_is_not_annual_grid": true,
+    "model_extrapolation_satisfies_gate": false,
+    "missing_any_cell": "Fail orchestrated readiness; save evidence/coverage diagnostics without valuation/report."
+  },
+  "api_cache_policy": {
+    "input_option": "api_cache_policy_path",
+    "project_example": "config/api_cache.json",
+    "required_for_authorized_api_refresh": true,
+    "same_day_valid_success_or_provider_error": "reuse_no_duplicate_request",
+    "invalid_or_missing_response_file": "not_valid_cache"
+  },
+  "coverage_test_policy": {
+    "candidate_ids": [
+      "fiscal_ai",
+      "visible_alpha"
+    ],
+    "selection_owner": "caller_provider_profile",
+    "default_enabled": false,
+    "gate_policy_ref": "config.json#/required_horizon_policy",
+    "not_a_coverage_pass": [
+      "provider_added_to_registry",
+      "credential_name_present",
+      "HTTP_success",
+      "product_marketing_horizon",
+      "historical_consensus_revisions",
+      "vendor_model_or_AI_forecast"
+    ],
+    "retain_raw_evidence": true,
+    "unknown_basis_or_unproved_historical_timing": "Keep unresolved with exact reasons; do not manufacture metadata or mark the gate passed.",
+    "source_independence": "Record provider, underlying dataset and verified independence separately.",
+    "licensed_export": "A caller can explicitly supply a permission-cleared original and mapped CSV through licensed_sample in the provider profile. Keep the original intact, validate its identity/hash and preserve the evidence of permitted use. Historical imports retain their own observation date."
+  }
+}

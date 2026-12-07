@@ -1,0 +1,1 @@
+"""Chat-operated information hub."""

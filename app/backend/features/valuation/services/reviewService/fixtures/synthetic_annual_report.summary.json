@@ -1,0 +1,67 @@
+{
+  "overview": {
+    "text": "Fictional annual report contract fixture; not real company evidence.",
+    "point_ids": [],
+    "source_ids": [
+      "SYN_FILINGS"
+    ],
+    "claim_type": "limitation"
+  },
+  "revenue_and_segments": [
+    {
+      "text": "Revenue is shown by the fictional raw point.",
+      "point_ids": [
+        "raw_revenue_fy2026"
+      ],
+      "source_ids": [
+        "SYN_FILINGS"
+      ],
+      "claim_type": "reported_fact"
+    }
+  ],
+  "margins": [],
+  "cash_flow_and_capex": [],
+  "cash_and_debt": [],
+  "shares_sbc_and_dilution": [],
+  "management_guidance": [],
+  "one_off_items": [],
+  "risks": [],
+  "valuation_implications": [],
+  "financial_point_ids": [
+    "raw_revenue_fy2026"
+  ],
+  "unavailable_topics": [
+    {
+      "topic": "margins",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "cash_flow_and_capex",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "cash_and_debt",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "shares_sbc_and_dilution",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "management_guidance",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "one_off_items",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "risks",
+      "reason": "No information supplied in the synthetic fixture."
+    },
+    {
+      "topic": "valuation_implications",
+      "reason": "No information supplied in the synthetic fixture."
+    }
+  ]
+}

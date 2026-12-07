@@ -1,0 +1,17 @@
+{
+  "id": "normalizationService",
+  "version": "1.1.0",
+  "description": "Normalize sourced observations into comparable units, periods and security definitions while retaining the raw evidence.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [
+    "companyMetaService",
+    "earningsReportService",
+    "forecastService",
+    "marketDataService",
+    "reviewService"
+  ],
+  "implementation_status": "agent_contract_only"
+}

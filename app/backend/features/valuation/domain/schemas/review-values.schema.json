@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/app/review-values.schema.json",
+  "title": "Typed visual review proposals",
+  "description": "User proposals kept alongside immutable source outputs. They do not establish published coverage or directly replace service evidence.",
+  "type": "object",
+  "maxProperties": 1000,
+  "propertyNames": {"pattern": "^(input:|output:|forecast:)"},
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["mode", "value"],
+    "properties": {
+      "mode": {"enum": ["original", "suggested", "manual"]},
+      "value": {"type": ["number", "string", "boolean", "null"]},
+      "note": {"type": "string", "maxLength": 2000},
+      "option_id": {"type": "string", "minLength": 1, "maxLength": 500}
+    }
+  }
+}

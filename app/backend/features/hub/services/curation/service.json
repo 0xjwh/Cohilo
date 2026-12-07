@@ -1,0 +1,18 @@
+{
+  "id": "curation",
+  "version": "4.0",
+  "description": "Browse existing tags across the library, review independent tag lists, record an assessment and retrieve records by label or level.",
+  "instructions": "instructions.md",
+  "implementation": "../../domain/curation.py",
+  "operations": {
+    "review": {
+      "input_schema": "../../contracts/review.schema.json",
+      "output_schema": "../../contracts/record.schema.json"
+    },
+    "retrieve": {
+      "input_schema": "../../contracts/query.schema.json",
+      "output_schema": "../../contracts/bundle.schema.json"
+    }
+  },
+  "subject_tags_schema": "../../contracts/subject_path.schema.json"
+}

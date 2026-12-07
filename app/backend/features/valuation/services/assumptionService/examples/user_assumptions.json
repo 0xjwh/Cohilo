@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-11-01T00:00:00Z",
+  "security_id": "fixture-security",
+  "points": [
+    {
+      "id": "user_pe_base",
+      "metric": "pe_multiple",
+      "value": 18,
+      "unit": "multiple",
+      "currency": null,
+      "period_id": null,
+      "basis": "user_assumption",
+      "origin": "user_input",
+      "status": "available",
+      "source_ids": [],
+      "input_ids": [],
+      "formula_id": null,
+      "rationale": "Synthetic example of a user-requested multiple, not a sourced fair value.",
+      "scenario": "base"
+    }
+  ],
+  "claims": [
+    {
+      "text": "Use this synthetic multiple as a what-if input only.",
+      "point_ids": [
+        "user_pe_base"
+      ],
+      "source_ids": [],
+      "claim_type": "model_assumption"
+    }
+  ]
+}

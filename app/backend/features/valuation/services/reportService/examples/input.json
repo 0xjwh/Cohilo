@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reportService",
+  "run_id": "fixture-service-contract",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "normalized_data": {
+      "path": "../fixtures/normalizationService.output.json",
+      "service": "normalizationService",
+      "schema_version": "1.1.0",
+      "content_hash": "9b9f197f82f87200a23f6b1825f99090bf4d6bc277b0c33d5ee9bb527ca8108e"
+    },
+    "assumptions": {
+      "path": "../fixtures/assumptionService.output.json",
+      "service": "assumptionService",
+      "schema_version": "1.1.0",
+      "content_hash": "5d0f218f07622183b645fbd5beae768a2db877364a24c885377453b53195f639"
+    },
+    "valuation": {
+      "path": "../fixtures/valuationService.output.json",
+      "service": "valuationService",
+      "schema_version": "1.1.0",
+      "content_hash": "bb4bf2a082bc20b5549379b6aaa5437c04db00d21f5908d90621f4f17b81af6a"
+    }
+  },
+  "options": {
+    "formats": [
+      "html",
+      "pdf"
+    ],
+    "allow_partial": true,
+    "reuse_unchanged": true
+  }
+}

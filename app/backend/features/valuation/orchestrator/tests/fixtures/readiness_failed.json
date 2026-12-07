@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.1.0",
+  "service": "orchestrator",
+  "run_id": "fixture-run",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "failed",
+  "data": {
+    "requested_ticker": "EXAMPLE",
+    "company_id": null,
+    "security_id": null,
+    "stage_results": [
+      {
+        "stage_id": "data_readiness",
+        "service": "reviewService",
+        "status": "failed",
+        "output": null,
+        "reason": "Required source coverage absent."
+      },
+      {
+        "stage_id": "normalized_data",
+        "service": "normalizationService",
+        "status": "skipped",
+        "output": null,
+        "reason": "Readiness failed; no downstream financial work."
+      },
+      {
+        "stage_id": "assumptions",
+        "service": "assumptionService",
+        "status": "skipped",
+        "output": null,
+        "reason": "Readiness failed; no downstream financial work."
+      },
+      {
+        "stage_id": "valuation",
+        "service": "valuationService",
+        "status": "skipped",
+        "output": null,
+        "reason": "Readiness failed; no downstream financial work."
+      },
+      {
+        "stage_id": "numeric_review",
+        "service": "reviewService",
+        "status": "skipped",
+        "output": null,
+        "reason": "Readiness failed; no downstream financial work."
+      },
+      {
+        "stage_id": "report",
+        "service": "reportService",
+        "status": "skipped",
+        "output": null,
+        "reason": "Readiness failed; no downstream financial work."
+      },
+      {
+        "stage_id": "render_review",
+        "service": "reviewService",
+        "status": "skipped",
+        "output": null,
+        "reason": "Readiness failed; no downstream financial work."
+      }
+    ],
+    "reports": [],
+    "coverage_summary": null,
+    "final_review_status": "not_run",
+    "readiness_gate": {
+      "policy_version": "2026-11-16",
+      "status": "failed",
+      "annual_reports": [],
+      "quarterly_reports": [],
+      "forecast_years": [],
+      "checked_artifacts": [
+        {
+          "path": "../fixtures/earningsReportService.output.json",
+          "service": "earningsReportService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        },
+        {
+          "path": "../fixtures/forecastService.output.json",
+          "service": "forecastService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        }
+      ],
+      "missing_requirements": [
+        "Required issuer reports and published five-year revenue/EPS forecasts are unavailable in this unexecuted fixture."
+      ],
+      "reason": "Contract fixture showing an early stop, with no report generation or reuse.",
+      "annual_actuals": []
+    }
+  },
+  "sources": [],
+  "issues": [
+    {
+      "code": "EXAMPLE_NOT_EXECUTED",
+      "severity": "info",
+      "stage": "orchestrator",
+      "message": "Fictional contract example only. No source service, valuation or report generation was executed."
+    }
+  ],
+  "artifacts": []
+}

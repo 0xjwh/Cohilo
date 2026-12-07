@@ -1,0 +1,14 @@
+{
+  "id": "valuationService",
+  "version": "1.1.0",
+  "description": "Calculate method values and scenario returns from the provided normalized evidence and explicit assumptions; never fetch data or invent financial inputs.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [
+    "normalizationService",
+    "assumptionService"
+  ],
+  "implementation_status": "agent_contract_only"
+}

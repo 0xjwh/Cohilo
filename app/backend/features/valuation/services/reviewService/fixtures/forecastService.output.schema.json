@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/forecastService/1.1.0/output.schema.json",
+  "title": "forecastService output",
+  "description": "One strict JSON object. Unknown required values are null with reasons. Shape validation does not verify evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "forecastService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "security_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/period"
+          },
+          "maxItems": 5
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "common.schema.json#/$defs/point"
+              },
+              {
+                "properties": {
+                  "origin": {
+                    "const": "published_estimate"
+                  },
+                  "input_ids": {
+                    "maxItems": 0
+                  },
+                  "formula_id": {
+                    "const": null
+                  },
+                  "period_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "description": "A provider's raw published estimate. This service does not create model forecasts or normalize accounting bases."
+              }
+            ]
+          }
+        },
+        "provider_audit": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "provider_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "transport": {
+                "enum": [
+                  "api",
+                  "python_library",
+                  "web",
+                  "file_import",
+                  "not_configured"
+                ]
+              },
+              "attempt_status": {
+                "enum": [
+                  "available",
+                  "not_configured",
+                  "not_entitled",
+                  "rate_limited",
+                  "inaccessible",
+                  "no_coverage",
+                  "unsupported_horizon",
+                  "not_attempted"
+                ]
+              },
+              "attempted_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "underlying_estimate_group": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "independence_status": {
+                "enum": [
+                  "verified_independent",
+                  "shared_feed",
+                  "unknown"
+                ]
+              },
+              "estimate_as_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "available_period_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "available_metrics": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "accepted_point_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "metric_diagnostics": {
+                "description": "For new runs, one entry per requested year and metric for which this provider supplied no observation. Existing 1.1.0 archives may omit the array. Returned observations, including those excluded from readiness, belong in points.",
+                "type": "array",
+                "uniqueItems": true,
+                "maxItems": 10,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "period_id": {"type": "string", "minLength": 1},
+                    "metric": {"enum": ["eps", "revenue"]},
+                    "status": {
+                      "enum": ["access_restricted", "not_attempted", "not_returned", "unknown"],
+                      "description": "Respectively, access blocked for this figure, source never inspected, inspected response lacks this figure, or available evidence is inconclusive."
+                    },
+                    "reason": {"type": "string", "pattern": "\\S"}
+                  },
+                  "required": ["period_id", "metric", "status", "reason"]
+                }
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "provider_id",
+              "transport",
+              "attempt_status",
+              "attempted_at",
+              "source_ids",
+              "underlying_estimate_group",
+              "independence_status",
+              "estimate_as_of",
+              "available_period_ids",
+              "available_metrics",
+              "accepted_point_ids",
+              "reason"
+            ]
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "soft_target_provider_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "accepted_reputable_provider_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "verified_independent_group_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minimum_quality_met": {
+              "type": "boolean"
+            },
+            "soft_target_met": {
+              "type": "boolean"
+            },
+            "five_year_published_coverage_complete": {
+              "type": "boolean"
+            },
+            "gaps": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "period_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "metric": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "downstream_model_allowed": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "period_id",
+                  "metric",
+                  "reason",
+                  "downstream_model_allowed"
+                ]
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "annual_metric_coverage": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/publishedForecastYear"
+              },
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "soft_target_provider_count",
+            "accepted_reputable_provider_count",
+            "verified_independent_group_count",
+            "minimum_quality_met",
+            "soft_target_met",
+            "five_year_published_coverage_complete",
+            "gaps",
+            "reason",
+            "annual_metric_coverage"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "five_year_published_coverage_complete": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "annual_metric_coverage": {
+                    "minItems": 5,
+                    "items": {
+                      "properties": {
+                        "revenue": {
+                          "properties": {
+                            "status": {
+                              "const": "available"
+                            }
+                          }
+                        },
+                        "eps": {
+                          "properties": {
+                            "status": {
+                              "const": "available"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "minimum_quality_met": {
+                    "const": true
+                  },
+                  "gaps": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "account_assessment": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "provider_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "account_state": {
+                "enum": [
+                  "no_account_known",
+                  "no_account_required",
+                  "existing_access_provided",
+                  "unknown"
+                ]
+              },
+              "entitlement_status": {
+                "enum": [
+                  "not_tested",
+                  "verified_for_requested_fields",
+                  "not_entitled",
+                  "not_applicable"
+                ]
+              },
+              "recommendation": {
+                "enum": [
+                  "pilot_first_if_entitled",
+                  "consider_after_pilot",
+                  "fallback_personal_research",
+                  "optional_paid_specialist",
+                  "not_a_forecast_source",
+                  "no_account_action"
+                ]
+              },
+              "official_docs_url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https?://"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "next_action": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "provider_id",
+              "account_state",
+              "entitlement_status",
+              "recommendation",
+              "official_docs_url",
+              "reason",
+              "next_action"
+            ]
+          }
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "security_id",
+        "periods",
+        "points",
+        "provider_audit",
+        "coverage",
+        "account_assessment",
+        "missing_fields"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ]
+}

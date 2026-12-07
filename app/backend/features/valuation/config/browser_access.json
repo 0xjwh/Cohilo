@@ -1,0 +1,45 @@
+{
+  "$schema": "./browser_access.schema.json",
+  "schema_version": "1.0.0",
+  "description": "Approved forecast pages for Chrome inspection in this project. Change this list only when the user approves a site. Browser extension permissions are configured separately in ChatGPT Settings.",
+  "enforcement_scope": "repository_agent_workflow",
+  "browser_family": "chrome",
+  "allowed_action": "inspect_visible_forecast_pages",
+  "default_action": "deny",
+  "allow_all_sites": false,
+  "unlisted_origin_action": "require_user_approval_before_inspection",
+  "unlisted_path_action": "require_user_approval_before_inspection",
+  "redirect_policy": "stop_before_inspecting_unlisted_destination",
+  "sign_in": "user_managed",
+  "website_changes": "require_explicit_user_approval",
+  "extension_permissions": "managed_separately_in_ChatGPT_Settings_Computer_Use",
+  "allowed_websites": [
+    {
+      "provider_id": "stock_analysis",
+      "name": "Stock Analysis",
+      "origin": "https://stockanalysis.com",
+      "forecast_url_template": "https://stockanalysis.com/stocks/{ticker_lower}/forecast/"
+    },
+    {
+      "provider_id": "fintel",
+      "name": "Fintel",
+      "origin": "https://fintel.io",
+      "forecast_url_template": "https://fintel.io/sfo/us/{ticker_lower}"
+    },
+    {
+      "provider_id": "chartmill",
+      "name": "ChartMill",
+      "origin": "https://www.chartmill.com",
+      "forecast_url_template": "https://www.chartmill.com/stock/quote/{ticker}/estimates"
+    },
+    {
+      "provider_id": "business_quant",
+      "name": "Business Quant",
+      "origin": "https://businessquant.com",
+      "forecast_url_template": "https://businessquant.com/stocks/{ticker_lower}/estimates/"
+    }
+  ],
+  "browser_history": "disallowed",
+  "unrelated_tabs": "do_not_enumerate_or_inspect",
+  "tab_selection": "new_approved_forecast_tab_unless_user_identifies_an_existing_tab"
+}

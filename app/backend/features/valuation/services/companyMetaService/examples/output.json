@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "service": "companyMetaService",
+  "run_id": "fictional_fixture_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "failed",
+  "data": {
+    "company": null,
+    "security": null,
+    "identity_resolution": {
+      "status": "not_found",
+      "candidates": [],
+      "reason": "Fictional fixture: no real security was requested."
+    },
+    "fiscal_calendar": null,
+    "business_profile": null,
+    "missing_fields": [
+      {
+        "field": "company",
+        "reason": "No real issuer in this fixture."
+      },
+      {
+        "field": "security",
+        "reason": "No real traded security in this fixture."
+      },
+      {
+        "field": "fiscal_calendar",
+        "reason": "No issuer fiscal calendar was supplied."
+      },
+      {
+        "field": "business_profile",
+        "reason": "No issuer evidence was supplied."
+      }
+    ]
+  },
+  "sources": [],
+  "issues": [
+    {
+      "code": "FICTIONAL_FIXTURE",
+      "severity": "info",
+      "stage": "companyMetaService",
+      "message": "Contract example only. No live research was performed, and no financial facts are asserted."
+    }
+  ],
+  "artifacts": []
+}

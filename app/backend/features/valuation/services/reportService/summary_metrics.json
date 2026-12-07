@@ -1,0 +1,184 @@
+{
+  "version": "1.0.0",
+  "description": "Investor summary metric definitions. Values come from supplied evidence and valuation points; the report agent never fetches or calculates financial inputs. Missing requested metrics remain visible with reasons.",
+  "date_policy": {
+    "market_metrics": "Latest regular close at or before the requested market-snapshot cutoff, with timestamp.",
+    "issuer_actuals": "Latest completed reported period available by the stated cutoff. Disclose fiscal years with 53 weeks; do not describe them as exactly twelve months or silently normalize their earnings.",
+    "forecasts": "State target fiscal year, publication time and accounting basis; a saved historical forecast is not current consensus.",
+    "mixed_date_report": "Clearly label a newer market-summary snapshot separately from an unchanged historical valuation. Do not silently feed new quote or earnings into old valuation tables."
+  },
+  "groups": [
+    {
+      "id": "valuation_context",
+      "label": "Valuation context",
+      "metrics": [
+        {
+          "id": "trailing_pe_gaap",
+          "label": "Trailing P/E (reported earnings)",
+          "owner": "valuationService",
+          "meaning": "Share price divided by reported diluted EPS for the latest twelve months. Not meaningful when EPS is zero or negative.",
+          "required_when_supported": true,
+          "calculation": "price / trailing_reported_diluted_eps"
+        },
+        {
+          "id": "trailing_pe_adjusted",
+          "label": "Trailing P/E (company-adjusted earnings)",
+          "owner": "valuationService",
+          "meaning": "Separate from reported earnings; retain the issuer adjustment reconciliation.",
+          "required_when_supported": true,
+          "calculation": "price / trailing_adjusted_diluted_eps"
+        },
+        {
+          "id": "forward_pe",
+          "label": "Forward P/E - named fiscal year",
+          "owner": "valuationService",
+          "meaning": "Show the EPS provider, target year and adjusted/GAAP basis. Do not present an old saved estimate as current consensus.",
+          "required_when_supported": true,
+          "calculation": "price / comparable_forward_eps"
+        },
+        {
+          "id": "historical_pe_5y_mean",
+          "label": "Five-year average trailing P/E",
+          "owner": "valuationService",
+          "meaning": "Arithmetic mean of a consistent month-end P/E series; use contemporaneously available trailing EPS, not future earnings. Loss/zero-EPS periods are not meaningful and are excluded with counts disclosed.",
+          "required_when_supported": true
+        },
+        {
+          "id": "historical_pe_5y_median",
+          "label": "Five-year median trailing P/E",
+          "owner": "valuationService",
+          "meaning": "Median of the exact same eligible sample as the five-year mean; helps show the effect of extreme ratios.",
+          "required_when_supported": true
+        },
+        {
+          "id": "market_cap",
+          "label": "Equity market value",
+          "owner": "valuationService",
+          "meaning": "Price multiplied by actual ordinary shares outstanding. Date and source the count; do not substitute the model economic share assumption.",
+          "required_when_supported": true,
+          "calculation": "price * actual_shares_outstanding"
+        },
+        {
+          "id": "cash_adjusted_ev",
+          "label": "Indicative enterprise value",
+          "owner": "valuationService",
+          "meaning": "Market value of equity plus debt less eligible cash/investments. Explain any omitted leases, preferred interests, non-controlling interests or other claims.",
+          "required_when_supported": true,
+          "calculation": "market_cap + debt - eligible_cash_investments"
+        }
+      ]
+    },
+    {
+      "id": "business_cash_balance",
+      "label": "Latest reported business and cash position",
+      "metrics": [
+        {
+          "id": "revenue",
+          "label": "Revenue and year-on-year growth",
+          "owner": "earningsReportService",
+          "meaning": "Latest annual sales; growth uses comparable previous-year sales.",
+          "required_when_supported": true
+        },
+        {
+          "id": "reported_eps",
+          "label": "Reported and adjusted diluted EPS",
+          "owner": "earningsReportService",
+          "meaning": "Separate the two accounting bases and preserve reconciliation references.",
+          "required_when_supported": true
+        },
+        {
+          "id": "operating_margin",
+          "label": "Operating profit margin",
+          "owner": "earningsReportService",
+          "meaning": "Reported operating income as a proportion of revenue.",
+          "required_when_supported": true
+        },
+        {
+          "id": "net_income",
+          "label": "Net income",
+          "owner": "earningsReportService",
+          "meaning": "Reported profit after tax for the stated period.",
+          "required_when_supported": true
+        },
+        {
+          "id": "operating_cash_flow",
+          "label": "Operating cash flow",
+          "owner": "earningsReportService",
+          "meaning": "Cash generated by operations, before capital expenditure.",
+          "required_when_supported": true
+        },
+        {
+          "id": "capital_expenditure",
+          "label": "Gross capital expenditure",
+          "owner": "earningsReportService",
+          "meaning": "Show gross spending separately from net spending after incentives or asset sales.",
+          "required_when_supported": true
+        },
+        {
+          "id": "free_cash_flow",
+          "label": "Free cash flow and cash-flow yield",
+          "owner": "valuationService",
+          "meaning": "Show CFO minus gross capex and company-adjusted FCF separately; label the yield denominator and timing.",
+          "required_when_supported": true,
+          "calculation": "defined_fcf / market_cap"
+        },
+        {
+          "id": "cash_and_debt",
+          "label": "Cash/investments, debt and net cash",
+          "owner": "valuationService",
+          "meaning": "State cash eligibility and debt definition. Keep model cash reserves separate.",
+          "required_when_supported": true,
+          "calculation": "eligible_cash_investments - debt"
+        },
+        {
+          "id": "dividend_yield",
+          "label": "Indicated dividend yield",
+          "owner": "valuationService",
+          "meaning": "Latest declared regular dividend annualized at the stated payment frequency; this is not a guaranteed future distribution.",
+          "required_when_supported": true,
+          "calculation": "declared_dividend_per_payment * payments_per_year / price"
+        }
+      ]
+    }
+  ],
+  "historical_pe_sampling": {
+    "window": "60 completed month ends preceding or equal to the market-snapshot cutoff",
+    "basis": "reported diluted trailing-twelve-month EPS",
+    "price": "split-consistent regular-session close on the final trading day of each month",
+    "earnings_availability": "Use only EPS information published by that observation date; no look-ahead.",
+    "eligible_eps": "strictly positive",
+    "require_complete_observation_schedule": true,
+    "disclose": [
+      "window_start",
+      "window_end",
+      "frequency",
+      "expected_observation_count",
+      "price_and_eps_observations_available",
+      "positive_eps_count",
+      "excluded_loss_or_zero_eps_count",
+      "missing_count",
+      "provider",
+      "accounting_basis",
+      "mean",
+      "median"
+    ],
+    "missing_or_inconsistent_series": "Unavailable with reason; do not substitute an undocumented vendor headline, five annual P/E observations, price divided by five-year average EPS, or a forward-P/E average."
+  },
+  "optional_context": [
+    "52-week high/low and price change, with quote dates",
+    "Revenue mix and material customer/end-market exposure",
+    "Working-capital changes, cash conversion and capital commitments",
+    "Next earnings date when officially confirmed",
+    "Source coverage and material update triggers"
+  ],
+  "reading_rules": [
+    "Keep the main summary compact; detailed metric definitions and calculations link to the appendix.",
+    "Every financial value references a point/source or an exact derived formula and input values.",
+    "Use unavailable plus reason instead of inventing figures.",
+    "Historical average P/E is context for a cyclical business, not an automatically fair multiple."
+  ],
+  "display_precision": {
+    "percentages_below_one_percent": "At least two decimal places, so a dividend yield such as 0.0678% displays as 0.07% rather than 0.1%.",
+    "raw_values": "Never round the stored financial inputs or intermediate calculations."
+  }
+}

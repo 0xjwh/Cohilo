@@ -1,0 +1,14 @@
+{
+  "id": "information_hub",
+  "version": "4.0",
+  "instructions": "instructions.md",
+  "services": {
+    "capture": "../services/capture/service.json",
+    "curation": "../services/curation/service.json"
+  },
+  "helper": "../tools/hub.py",
+  "record_schema": "../contracts/record.schema.json",
+  "retrieval_schema": "../contracts/bundle.schema.json",
+  "subject_tags_schema": "../contracts/subject_path.schema.json",
+  "web_server": "../domain/server.py"
+}

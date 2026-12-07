@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/valuationService/1.1.0/input.schema.json",
+  "title": "valuationService input contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "valuationService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "normalized_data": {
+          "$ref": "common.schema.json#/$defs/artifactReference",
+          "properties": {
+            "service": {
+              "const": "normalizationService"
+            }
+          }
+        },
+        "assumptions": {
+          "$ref": "common.schema.json#/$defs/artifactReference",
+          "properties": {
+            "service": {
+              "const": "assumptionService"
+            }
+          }
+        }
+      },
+      "required": [
+        "normalized_data",
+        "assumptions"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_mode": {
+          "enum": [
+            "research",
+            "synthetic_fixture"
+          ]
+        },
+        "methods_requested": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "pe",
+              "dcf",
+              "p_fcf",
+              "ev_revenue",
+              "ev_ebitda",
+              "sotp",
+              "p_tbv",
+              "residual_income",
+              "affo",
+              "nav",
+              "rnpv"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "investor_hurdle_rates": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "distributions_in_returns": {
+          "enum": [
+            "excluded",
+            "explicit_schedule"
+          ]
+        },
+        "missing_input_policy": {
+          "enum": [
+            "continue_partial",
+            "fail"
+          ]
+        }
+      },
+      "required": [
+        "run_mode",
+        "methods_requested",
+        "investor_hurdle_rates",
+        "distributions_in_returns",
+        "missing_input_policy"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

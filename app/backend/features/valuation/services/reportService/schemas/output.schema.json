@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/reportService/1.1.0/output.schema.json",
+  "title": "reportService output",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "reportService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "report_view": {
+          "anyOf": [
+            {
+              "$ref": "report_view.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reuse_decision": {
+          "enum": [
+            "generated",
+            "reused",
+            "not_generated"
+          ]
+        },
+        "input_fingerprint": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readiness_gate": {
+          "$ref": "common.schema.json#/$defs/readinessGate"
+        }
+      },
+      "required": [
+        "report_view",
+        "artifact_ids",
+        "reuse_decision",
+        "input_fingerprint",
+        "notes",
+        "readiness_gate"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "complete"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "report_view": {
+                "type": "object"
+              },
+              "artifact_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "readiness_gate": {
+                "properties": {
+                  "status": {
+                    "const": "passed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data": {
+            "properties": {
+              "readiness_gate": {
+                "properties": {
+                  "status": {
+                    "const": "failed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          },
+          "data": {
+            "properties": {
+              "report_view": {
+                "const": null
+              },
+              "artifact_ids": {
+                "maxItems": 0
+              },
+              "reuse_decision": {
+                "const": "not_generated"
+              }
+            }
+          },
+          "artifacts": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

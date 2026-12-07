@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/orchestrator/1.1.0/input.schema.json",
+  "title": "Orchestrator request",
+  "description": "Strict request. Five annual originals, eight recent fiscal quarters and five published annual revenue/EPS forecast years are mandatory before assumptions, valuation or report.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "orchestrator"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ticker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "previous_earnings_output": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/artifactReference"
+                },
+                {
+                  "properties": {
+                    "service": {
+                      "const": "earningsReportService"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "user_assumptions": {
+          "anyOf": [
+            {
+              "allOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/artifactReference"
+                },
+                {
+                  "properties": {
+                    "service": {
+                      "const": "assumptionService"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ticker"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "earnings_history_years": {
+          "type": "integer",
+          "const": 5,
+          "default": 5,
+          "description": "Mandatory research coverage; smaller counts cannot bypass the readiness gate."
+        },
+        "include_newer_quarters": {
+          "const": true,
+          "default": true
+        },
+        "forecast_years": {
+          "type": "integer",
+          "const": 5,
+          "default": 5,
+          "description": "Mandatory research coverage; smaller counts cannot bypass the readiness gate."
+        },
+        "allow_model_forecasts": {
+          "const": false,
+          "default": false,
+          "description": "Published five-year revenue/EPS coverage is mandatory. Model extrapolation cannot fill missing required periods."
+        },
+        "output_formats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "html",
+              "pdf"
+            ]
+          }
+        },
+        "reuse_cached_summaries": {
+          "type": "boolean"
+        },
+        "run_mode": {
+          "enum": [
+            "research",
+            "synthetic_fixture"
+          ]
+        },
+        "target_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "Explicit valuation-currency override. Currency conversion requires sourced FX evidence in normalizationService; the orchestrator never converts values."
+        },
+        "provider_profile_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional secret-free provider profile path, relative to this submitted input JSON. The caller must provide or explicitly authorize this profile; it is not automatically loaded."
+        },
+        "credential_file_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-authorized local environment file path, relative to this submitted input JSON. Read named secrets only during an explicitly requested refresh; never emit their values."
+        },
+        "authorized_credential_env_names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "description": "Environment-variable names explicitly authorized by the user for this refresh. Configuration presence alone is not authorization to read secret values."
+        },
+        "earnings_quarters_count": {
+          "type": "integer",
+          "const": 8,
+          "default": 8,
+          "description": "Mandatory research coverage; smaller counts cannot bypass the readiness gate."
+        },
+        "api_cache_policy_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit daily API-cache policy path, relative to this submitted input JSON. Rebase without changing the selected policy."
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

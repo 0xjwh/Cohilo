@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Metadata and identity policy. This is an agent contract, not a working lookup implementation.",
+  "defaults": {
+    "include_business_profile": true,
+    "forecast_fiscal_years": 5
+  },
+  "identity_policy": {
+    "prefer": [
+      "official_exchange_security_record",
+      "issuer_investor_relations",
+      "regulatory_filing"
+    ],
+    "resolve_share_class": true,
+    "resolve_adr_ratio": true,
+    "do_not_merge_different_listings": true,
+    "ambiguous_identity_blocks_downstream": true
+  },
+  "fiscal_calendar_policy": {
+    "authoritative_source": "issuer filing or official calendar",
+    "do_not_assume_calendar_year_end": true,
+    "project_from_sourced_fiscal_rule_only": true,
+    "label_derived_dates": true
+  },
+  "business_profile_policy": {
+    "facts_only": true,
+    "source_each_material_claim": true,
+    "no_valuation_opinion": true,
+    "no_price_or_forecast_lookup_required": true
+  },
+  "missing_data_policy": {
+    "unknown": null,
+    "require_reason": true,
+    "never_invent_identifiers": true
+  },
+  "status_policy": {
+    "complete": "Identity, security and requested metadata are resolved with sources.",
+    "partial": "Identity is resolved but a requested secondary item is unavailable.",
+    "failed": "Issuer/security identity cannot be safely resolved."
+  }
+}

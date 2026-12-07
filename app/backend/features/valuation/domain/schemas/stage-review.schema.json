@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/app/stages/1.0.0/review.schema.json",
+  "title": "Saved interactive stage reviews",
+  "description": "Versioned user feedback, input customizations and source selections. Original service outputs remain separate evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "revision",
+    "stages"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stages": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/stageId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/stageReview"
+      }
+    }
+  },
+  "$defs": {
+    "stageId": {
+      "type": "string",
+      "enum": [
+        "company_metadata",
+        "market_data",
+        "earnings_reports",
+        "forecasts",
+        "data_readiness",
+        "normalized_data",
+        "assumptions",
+        "valuation",
+        "numeric_review",
+        "report",
+        "render_review"
+      ]
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "selections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eps": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revenue": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "job": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "outputPath",
+        "prompt",
+        "status",
+        "run_id",
+        "as_of",
+        "dependency_hashes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outputPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dependency_hashes": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/stageId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/hash"
+          }
+        }
+      }
+    },
+    "stageReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approved_hash",
+        "comment",
+        "customization",
+        "selections",
+        "history",
+        "invalidated",
+        "job"
+      ],
+      "properties": {
+        "approved_hash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fingerprint of output content, user customization/selections and approved dependency review fingerprints."
+        },
+        "comment": {
+          "type": "string"
+        },
+        "customization": {
+          "type": "object"
+        },
+        "selections": {
+          "$ref": "#/$defs/selections"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "action",
+              "comment"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "action": {
+                "type": "string",
+                "minLength": 1
+              },
+              "comment": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "invalidated": {
+          "type": "boolean"
+        },
+        "proposal_invalidated": {
+          "type": "boolean",
+          "description": "True only when visual proposals introduced this stage's invalidation. Clearing them cannot clear an upstream or raw-instruction invalidation."
+        },
+        "job": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/job"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

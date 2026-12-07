@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "service": "companyMetaService",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json"
+    },
+    {
+      "id": "valid_unavailable_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json"
+    },
+    {
+      "id": "reject_unknown_input_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_service",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "wrongService"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_data_field",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_nested_ticker_hint",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/inputs/invented_hint",
+          "value": "x"
+        }
+      ]
+    },
+    {
+      "id": "reject_more_than_five_fiscal_years",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/options/forecast_fiscal_years",
+          "value": 6
+        }
+      ]
+    }
+  ]
+}

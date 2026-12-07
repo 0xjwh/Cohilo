@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.1.0",
+  "service": "forecastService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "security_id": "fixture-security",
+    "periods": [
+      {
+        "id": "FY2027",
+        "kind": "forecast_year",
+        "label": "Synthetic FY2027",
+        "end_date": "2027-08-31"
+      },
+      {
+        "id": "FY2028",
+        "kind": "forecast_year",
+        "label": "Synthetic FY2028",
+        "end_date": "2028-08-31"
+      },
+      {
+        "id": "FY2029",
+        "kind": "forecast_year",
+        "label": "Synthetic FY2029",
+        "end_date": "2029-08-31"
+      },
+      {
+        "id": "FY2030",
+        "kind": "forecast_year",
+        "label": "Synthetic FY2030",
+        "end_date": "2030-08-31"
+      },
+      {
+        "id": "FY2031",
+        "kind": "forecast_year",
+        "label": "Synthetic FY2031",
+        "end_date": "2031-08-31"
+      }
+    ],
+    "points": [
+      {
+        "id": "raw_eps_fy2027",
+        "metric": "eps",
+        "value": 5,
+        "unit": "currency_per_share",
+        "currency": "USD",
+        "period_id": "FY2027",
+        "basis": "adjusted",
+        "origin": "published_estimate",
+        "status": "available",
+        "source_ids": [
+          "SYN_FORECAST"
+        ],
+        "input_ids": [],
+        "formula_id": null,
+        "rationale": "Synthetic contract example only; not a real company observation.",
+        "scale": 1,
+        "security_id": "fixture-security"
+      }
+    ],
+    "provider_audit": [
+      {
+        "provider_id": "SYN_PROVIDER_A",
+        "transport": "file_import",
+        "attempt_status": "available",
+        "attempted_at": "2026-11-01T00:00:00Z",
+        "source_ids": [
+          "SYN_FORECAST"
+        ],
+        "underlying_estimate_group": "SYN_GROUP_A",
+        "independence_status": "verified_independent",
+        "estimate_as_of": "2026-10-20T12:00:00Z",
+        "available_period_ids": [
+          "FY2027"
+        ],
+        "available_metrics": [
+          "eps"
+        ],
+        "accepted_point_ids": [
+          "raw_eps_fy2027"
+        ],
+        "reason": "Hypothetical synthetic provider fixture; no actual attempt was executed."
+      },
+      {
+        "provider_id": "SYN_PROVIDER_B",
+        "transport": "file_import",
+        "attempt_status": "no_coverage",
+        "attempted_at": "2026-11-01T00:00:00Z",
+        "source_ids": [],
+        "underlying_estimate_group": null,
+        "independence_status": "unknown",
+        "estimate_as_of": null,
+        "available_period_ids": [],
+        "available_metrics": [],
+        "accepted_point_ids": [],
+        "reason": "Hypothetical synthetic provider fixture; no actual attempt was executed."
+      },
+      {
+        "provider_id": "SYN_PROVIDER_C",
+        "transport": "file_import",
+        "attempt_status": "no_coverage",
+        "attempted_at": "2026-11-01T00:00:00Z",
+        "source_ids": [],
+        "underlying_estimate_group": null,
+        "independence_status": "unknown",
+        "estimate_as_of": null,
+        "available_period_ids": [],
+        "available_metrics": [],
+        "accepted_point_ids": [],
+        "reason": "Hypothetical synthetic provider fixture; no actual attempt was executed."
+      },
+      {
+        "provider_id": "SYN_PROVIDER_D",
+        "transport": "file_import",
+        "attempt_status": "no_coverage",
+        "attempted_at": "2026-11-01T00:00:00Z",
+        "source_ids": [],
+        "underlying_estimate_group": null,
+        "independence_status": "unknown",
+        "estimate_as_of": null,
+        "available_period_ids": [],
+        "available_metrics": [],
+        "accepted_point_ids": [],
+        "reason": "Hypothetical synthetic provider fixture; no actual attempt was executed."
+      },
+      {
+        "provider_id": "SYN_PROVIDER_E",
+        "transport": "file_import",
+        "attempt_status": "no_coverage",
+        "attempted_at": "2026-11-01T00:00:00Z",
+        "source_ids": [],
+        "underlying_estimate_group": null,
+        "independence_status": "unknown",
+        "estimate_as_of": null,
+        "available_period_ids": [],
+        "available_metrics": [],
+        "accepted_point_ids": [],
+        "reason": "Hypothetical synthetic provider fixture; no actual attempt was executed."
+      }
+    ],
+    "coverage": {
+      "soft_target_provider_count": 4,
+      "accepted_reputable_provider_count": 1,
+      "verified_independent_group_count": 1,
+      "minimum_quality_met": true,
+      "soft_target_met": false,
+      "five_year_published_coverage_complete": false,
+      "gaps": [
+        {
+          "period_id": "FY2028",
+          "metric": "eps",
+          "reason": "No published estimate in this synthetic packet.",
+          "downstream_model_allowed": false
+        },
+        {
+          "period_id": "FY2029",
+          "metric": "eps",
+          "reason": "No published estimate in this synthetic packet.",
+          "downstream_model_allowed": false
+        },
+        {
+          "period_id": "FY2030",
+          "metric": "eps",
+          "reason": "No published estimate in this synthetic packet.",
+          "downstream_model_allowed": false
+        },
+        {
+          "period_id": "FY2031",
+          "metric": "eps",
+          "reason": "No published estimate in this synthetic packet.",
+          "downstream_model_allowed": false
+        }
+      ],
+      "reason": "One synthetic provider is usable; labelled model projections may be considered downstream.",
+      "annual_metric_coverage": []
+    },
+    "account_assessment": [],
+    "missing_fields": []
+  },
+  "sources": [
+    {
+      "id": "SYN_FORECAST",
+      "provider": "Synthetic forecast publisher",
+      "title": "Synthetic contract fixture; not market evidence",
+      "url": "https://example.invalid/SYN_FORECAST",
+      "published_at": "2026-10-20T12:00:00Z",
+      "accessed_at": "2026-11-01T00:00:00Z",
+      "source_type": "forecast_provider",
+      "underlying_estimate_group": "SYN_GROUP_A"
+    }
+  ],
+  "issues": [
+    {
+      "code": "SYNTHETIC_FIXTURE",
+      "severity": "info",
+      "stage": "contract_fixture",
+      "message": "Fictional forecastService contract fixture only; no real issuer, quote, analyst estimate or executed provider request is represented."
+    }
+  ],
+  "artifacts": []
+}

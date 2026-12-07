@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://informationhub.local/contracts/v3/subject_path.schema.json",
+  "title": "Five-level subject classification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain"
+  ],
+  "properties": {
+    "domain": {
+      "type": "array",
+      "minItems": 1,
+      "format": "distinct-sibling-labels",
+      "items": {
+        "$ref": "#/$defs/domain"
+      }
+    }
+  },
+  "$defs": {
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "field"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "field": {
+          "type": "array",
+          "minItems": 1,
+          "format": "distinct-sibling-labels",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "subject"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "subject": {
+          "type": "array",
+          "minItems": 1,
+          "format": "distinct-sibling-labels",
+          "items": {
+            "$ref": "#/$defs/subject"
+          }
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "topic"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "topic": {
+          "type": "array",
+          "minItems": 1,
+          "format": "distinct-sibling-labels",
+          "items": {
+            "$ref": "#/$defs/topic"
+          }
+        }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "focus"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "focus": {
+          "type": "array",
+          "minItems": 1,
+          "format": "distinct-sibling-labels",
+          "items": {
+            "$ref": "#/$defs/focus"
+          }
+        }
+      }
+    },
+    "focus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  },
+  "description": "One or more complete branches. Each sibling label is unique after collapsing whitespace and case folding."
+}

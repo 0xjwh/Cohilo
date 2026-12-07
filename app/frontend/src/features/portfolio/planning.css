@@ -1,0 +1,29 @@
+.plan-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.draft-files {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding-block: 0.7rem;
+}
+.mix-row progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: #347357;
+}
+
+.draft-files > * {
+  max-width: 100%;
+}
+.draft-files .button {
+  white-space: normal;
+}
+@media (max-width: 680px) {
+  .draft-files .button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reviewService",
+  "run_id": "fixture-service-contract",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "target_artifacts": [
+      {
+        "path": "../fixtures/valuationService.output.json",
+        "service": "valuationService",
+        "schema_version": "1.1.0",
+        "content_hash": "bb4bf2a082bc20b5549379b6aaa5437c04db00d21f5908d90621f4f17b81af6a"
+      }
+    ]
+  },
+  "options": {
+    "mode": "numeric",
+    "check_browser": false,
+    "check_pdf_layout": false,
+    "reuse_unchanged": true
+  }
+}

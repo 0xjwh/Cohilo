@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/assumptionService/1.1.0/user_assumptions.schema.json",
+  "title": "Explicit user assumption intake",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "security_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/point",
+        "properties": {
+          "origin": {
+            "enum": [
+              "user_input",
+              "user_override"
+            ]
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/claim"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "as_of",
+    "security_id",
+    "points",
+    "claims"
+  ]
+}

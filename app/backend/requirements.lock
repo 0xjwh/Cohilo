@@ -1,0 +1,46 @@
+# pip constraints file: these pins restrict packages selected by the requirements files.
+# A constraints file does not install packages by itself; use pip install -c this-file -r requirements.txt.
+# Keep versions consistent with the verified Python 3.12 release; comments below do not alter dependency resolution.
+# Tested Python 3.12 application constraints.
+# Documentation metadata helper used by the API framework.
+annotated-doc==0.0.7
+# Reusable constraint metadata used by Pydantic models.
+annotated-types==0.8.0
+# Async concurrency compatibility layer used by the web stack.
+anyio==4.16.0
+# Attribute-based model utilities used by schema validation dependencies.
+attrs==26.1.0
+# Command-line argument framework used by the server command.
+click==8.5.1
+# Application API framework; match the direct requirement.
+fastapi==0.165.0
+# HTTP/1.1 protocol implementation used by the web server/client stack.
+h11==0.16.0
+# Internationalized domain-name handling for network requests.
+idna==3.20
+# JSON Schema validation engine used for application/financial contracts.
+jsonschema==4.26.0
+# Bundled JSON Schema specification resources.
+jsonschema-specifications==2025.9.1
+# OpenTelemetry API interfaces required by the resolved dependency graph.
+opentelemetry-api==1.45.3
+# PostgreSQL client driver Python interface.
+psycopg==3.3.9
+# Compiled/bundled PostgreSQL driver implementation selected by the binary extra.
+psycopg-binary==3.3.9
+# Data-validation and model layer used by FastAPI.
+pydantic==2.14.4
+# Compiled validation engine matched to the pinned Pydantic release.
+pydantic_core==2.50.5
+# Reference resolution for JSON Schema resources.
+referencing==0.37.0
+# Persistent data structures used by the JSON referencing stack.
+rpds-py==2026.9.1
+# ASGI request, response and middleware foundation used by FastAPI.
+starlette==1.10.0
+# Runtime inspection utilities for Python type annotations.
+typing-inspection==0.4.5
+# Typing features backported for the supported Python interpreter.
+typing_extensions==4.16.0
+# ASGI server used to launch the application.
+uvicorn==0.55.0

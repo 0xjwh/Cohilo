@@ -1,0 +1,658 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/normalizationService/1.1.0/output.schema.json",
+  "title": "normalizationService output contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "normalizationService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_mode": {
+          "enum": [
+            "research",
+            "synthetic_fixture"
+          ]
+        },
+        "company": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/company"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "security": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/security"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/artifactReference"
+          }
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/period"
+          }
+        },
+        "raw_points": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/point"
+          }
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/point"
+          }
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input_point_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "output_point_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "formula_id": {
+                "enum": [
+                  "identity",
+                  "unit_scale",
+                  "currency_conversion",
+                  "adr_ratio_adjustment",
+                  "share_basis_conversion",
+                  "fcf_reconciliation",
+                  "period_reconciliation"
+                ]
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1
+              },
+              "substitution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "constants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "value",
+                    "unit",
+                    "reason"
+                  ]
+                }
+              },
+              "from": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "period_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "currency": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "security_unit": {
+                    "enum": [
+                      "company_total",
+                      "ordinary_share",
+                      "adr_ads",
+                      "not_applicable",
+                      "unknown"
+                    ]
+                  },
+                  "scale": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "cash_flow_definition": {
+                    "enum": [
+                      "CFO_less_gross_capex",
+                      "issuer_adjusted_FCF",
+                      "FCFF",
+                      "FCFE",
+                      "not_applicable",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "period_id",
+                  "basis",
+                  "currency",
+                  "security_unit",
+                  "scale",
+                  "cash_flow_definition"
+                ]
+              },
+              "to": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "period_id": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "currency": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "security_unit": {
+                    "enum": [
+                      "company_total",
+                      "ordinary_share",
+                      "adr_ads",
+                      "not_applicable",
+                      "unknown"
+                    ]
+                  },
+                  "scale": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "cash_flow_definition": {
+                    "enum": [
+                      "CFO_less_gross_capex",
+                      "issuer_adjusted_FCF",
+                      "FCFF",
+                      "FCFE",
+                      "not_applicable",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "period_id",
+                  "basis",
+                  "currency",
+                  "security_unit",
+                  "scale",
+                  "cash_flow_definition"
+                ]
+              },
+              "source_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "reason": {
+                "$ref": "common.schema.json#/$defs/claim"
+              }
+            },
+            "required": [
+              "id",
+              "input_point_ids",
+              "output_point_id",
+              "formula_id",
+              "expression",
+              "substitution",
+              "constants",
+              "from",
+              "to",
+              "source_ids",
+              "reason"
+            ]
+          }
+        },
+        "comparability_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "metric": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "currency": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "security_unit": {
+                "enum": [
+                  "company_total",
+                  "ordinary_share",
+                  "adr_ads",
+                  "not_applicable",
+                  "unknown"
+                ]
+              },
+              "eligible_point_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "rejected": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "point_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "point_id",
+                    "reason"
+                  ]
+                }
+              },
+              "underlying_estimate_group_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "id",
+              "metric",
+              "period_id",
+              "basis",
+              "currency",
+              "security_unit",
+              "eligible_point_ids",
+              "rejected",
+              "underlying_estimate_group_ids"
+            ]
+          }
+        },
+        "forecast_coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider_target": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Soft target for accepted reputable publishers, distinct from verified independent estimate groups."
+            },
+            "providers_attempted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eligible_independent_groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requirement_met": {
+              "type": "boolean",
+              "description": "Whether the soft accepted-provider target is met. This flag does not claim that the publishers use independent underlying datasets."
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            },
+            "accepted_reputable_provider_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minimum_quality_met": {
+              "type": "boolean",
+              "description": "At least one reputable source has usable comparable forecasts; missing extra providers may still yield partial work."
+            }
+          },
+          "required": [
+            "provider_target",
+            "providers_attempted",
+            "eligible_independent_groups",
+            "requirement_met",
+            "note",
+            "accepted_reputable_provider_count",
+            "minimum_quality_met"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/claim"
+          }
+        },
+        "quote_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quote_point_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "quote_timestamp": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "price_type": {
+              "enum": [
+                "last_trade",
+                "regular_close",
+                "delayed_quote",
+                "unavailable"
+              ]
+            },
+            "market_state": {
+              "enum": [
+                "open",
+                "closed",
+                "unknown"
+              ]
+            },
+            "exchange_timezone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "quote_point_id",
+            "quote_timestamp",
+            "price_type",
+            "market_state",
+            "exchange_timezone",
+            "reason"
+          ]
+        },
+        "readiness_gate": {
+          "$ref": "common.schema.json#/$defs/readinessGate"
+        }
+      },
+      "required": [
+        "run_mode",
+        "company",
+        "security",
+        "input_artifacts",
+        "periods",
+        "raw_points",
+        "points",
+        "transformations",
+        "comparability_groups",
+        "forecast_coverage",
+        "limitations",
+        "quote_context",
+        "readiness_gate"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "forecast_coverage": {
+                "properties": {
+                  "requirement_met": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "company": {
+                "$ref": "common.schema.json#/$defs/company"
+              },
+              "security": {
+                "$ref": "common.schema.json#/$defs/security"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "readiness_gate": {
+                "properties": {
+                  "status": {
+                    "const": "passed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

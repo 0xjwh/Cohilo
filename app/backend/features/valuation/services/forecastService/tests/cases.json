@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.1.0",
+  "service": "forecastService",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json"
+    },
+    {
+      "id": "valid_unavailable_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json"
+    },
+    {
+      "id": "reject_unknown_input",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_service",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "wrongService"
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_upstream",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/inputs/company_metadata/service",
+          "value": "valuationService"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_output_data",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_more_than_five_forecast_years",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/forecast_years",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_forecast_metric",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/metrics/0",
+          "value": "five_year_price_target"
+        }
+      ]
+    },
+    {
+      "id": "reject_fabricated_rate_access_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/options/assume_all_free_endpoints",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "valid_per_provider_missing_metrics",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json"
+    },
+    {
+      "id": "reject_unknown_diagnostic_status",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/provider_audit/0/metric_diagnostics/0/status",
+          "value": "accepted"
+        }
+      ]
+    },
+    {
+      "id": "reject_empty_diagnostic_reason",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/provider_audit/0/metric_diagnostics/0/reason",
+          "value": " "
+        }
+      ]
+    },
+    {
+      "id": "reject_diagnostic_for_unknown_period",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/provider_audit/0/metric_diagnostics/0/period_id",
+          "value": "FY2033"
+        }
+      ]
+    },
+    {
+      "id": "reject_conflicting_diagnostics_for_one_cell",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/provider_audit/0/metric_diagnostics/1/metric",
+          "value": "eps"
+        },
+        {
+          "op": "replace",
+          "path": "/data/provider_audit/0/metric_diagnostics/1/status",
+          "value": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "reject_one_missing_cell_without_reason",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/data/provider_audit/0/metric_diagnostics/0"
+        }
+      ]
+    },
+    {
+      "id": "reject_one_provider_without_diagnostics",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/data/provider_audit/0/metric_diagnostics"
+        }
+      ]
+    },
+    {
+      "id": "reject_contradictory_excluded_observation",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/provider_audit/1/metric_diagnostics/-",
+          "value": {
+            "period_id": "FY2027",
+            "metric": "eps",
+            "status": "not_returned",
+            "reason": "Fixture contradicts the observed EPS."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reject_foreign_security_in_place_of_observation",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/points/0/security_id",
+          "value": "OTHER:common"
+        }
+      ]
+    },
+    {
+      "id": "reject_unattributed_observation",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "missing_metrics.output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/points/1/source_ids",
+          "value": []
+        }
+      ]
+    }
+  ]
+}

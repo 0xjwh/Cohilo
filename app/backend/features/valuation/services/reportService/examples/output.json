@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reportService",
+  "run_id": "fixture-service-contract",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "failed",
+  "data": {
+    "report_view": null,
+    "artifact_ids": [],
+    "reuse_decision": "not_generated",
+    "input_fingerprint": null,
+    "notes": [
+      "Contract fixture only. No live report was generated."
+    ],
+    "readiness_gate": {
+      "policy_version": "2026-11-16",
+      "status": "failed",
+      "annual_reports": [],
+      "quarterly_reports": [],
+      "forecast_years": [],
+      "checked_artifacts": [
+        {
+          "path": "../fixtures/earningsReportService.output.json",
+          "service": "earningsReportService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        },
+        {
+          "path": "../fixtures/forecastService.output.json",
+          "service": "forecastService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        }
+      ],
+      "missing_requirements": [
+        "Required issuer reports and published five-year revenue/EPS forecasts are unavailable in this unexecuted fixture."
+      ],
+      "reason": "Contract fixture showing an early stop, with no report generation or reuse.",
+      "annual_actuals": []
+    }
+  },
+  "sources": [],
+  "issues": [
+    {
+      "code": "MISSING_INPUT_ARTIFACT",
+      "severity": "error",
+      "stage": "reportService",
+      "message": "Fixture demonstrates a validated failure envelope; it is not a completed research result."
+    }
+  ],
+  "artifacts": []
+}

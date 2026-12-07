@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.1.0",
+  "service": "valuationService",
+  "cases": [
+    {
+      "id": "accept_synthetic_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json"
+    },
+    {
+      "id": "accept_explicit_partial_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json"
+    },
+    {
+      "id": "reject_unknown_input_parameter",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/options/unknown_parameter",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_output_field",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/freeform_payload",
+          "value": {}
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_service_identity",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "wrongService"
+        }
+      ]
+    },
+    {
+      "id": "reject_unlabelled_point_origin",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/points/0/origin",
+          "value": "guess"
+        }
+      ]
+    },
+    {
+      "id": "reject_missing_point_provenance",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/data/points/0/rationale"
+        }
+      ]
+    },
+    {
+      "id": "reject_invalid_source_url",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/sources/0/url",
+          "value": "not-a-url"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_nested_point_field",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/points/0/untracked_value",
+          "value": 123
+        }
+      ]
+    },
+    {
+      "id": "reject_unregistered_method",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/options/methods_requested/-",
+          "value": "magic_price"
+        }
+      ]
+    },
+    {
+      "id": "reject_whole_percent_investor_rate",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/investor_hurdle_rates/0",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "reject_missing_substituted_calculation",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/data/calculation_steps/0/substitution"
+        }
+      ]
+    },
+    {
+      "id": "reject_complete_status_hiding_source_shortfall",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "complete"
+        }
+      ]
+    },
+    {
+      "id": "reject_partial_use_without_resolved_security",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/security",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "reject_partial_work_with_failed_readiness",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate",
+          "value": {
+            "policy_version": "2026-11-16",
+            "status": "failed",
+            "annual_reports": [],
+            "quarterly_reports": [],
+            "forecast_years": [],
+            "checked_artifacts": [
+              {
+                "path": "../fixtures/earningsReportService.output.json",
+                "service": "earningsReportService",
+                "schema_version": "1.1.0",
+                "content_hash": null
+              },
+              {
+                "path": "../fixtures/forecastService.output.json",
+                "service": "forecastService",
+                "schema_version": "1.1.0",
+                "content_hash": null
+              }
+            ],
+            "missing_requirements": [
+              "Required issuer reports and published five-year revenue/EPS forecasts are unavailable in this unexecuted fixture."
+            ],
+            "reason": "Contract fixture showing an early stop, with no report generation or reuse.",
+            "annual_actuals": []
+          }
+        }
+      ]
+    }
+  ]
+}

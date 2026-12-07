@@ -1,0 +1,1 @@
+"""InformationHub workspace feature."""

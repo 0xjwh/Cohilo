@@ -1,0 +1,32 @@
+@import './shared/navigation.css';
+@import './shared/theme.css';
+
+html {
+  scroll-padding-top: var(--workspace-nav-height);
+}
+html[data-theme='light'] {
+  color-scheme: light;
+}
+.feature-content {
+  display: contents;
+}
+#workspace-root {
+  min-width: 0;
+}
+.workspace-error {
+  margin: 1rem;
+  padding: 1rem;
+  color: #85291c;
+  background: #fff1ed;
+}
+/* Form text remains legible without triggering input zoom on phones. */
+@media (pointer: coarse), (max-width: 600px) {
+  html body :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    font-size: 16px;
+  }
+  html
+    body
+    :is(button, select, input:not([type='checkbox']):not([type='radio']):not([type='hidden'])) {
+    min-height: 44px;
+  }
+}

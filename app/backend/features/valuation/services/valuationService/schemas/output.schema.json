@@ -1,0 +1,747 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/valuationService/1.1.0/output.schema.json",
+  "title": "valuationService output contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "valuationService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_mode": {
+          "enum": [
+            "research",
+            "synthetic_fixture"
+          ]
+        },
+        "company": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/company"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "security": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/security"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/artifactReference"
+          }
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/period"
+          }
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/point"
+          }
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "method_id": {
+                "enum": [
+                  "pe",
+                  "dcf",
+                  "p_fcf",
+                  "ev_revenue",
+                  "ev_ebitda",
+                  "sotp",
+                  "p_tbv",
+                  "residual_income",
+                  "affo",
+                  "nav",
+                  "rnpv"
+                ]
+              },
+              "display_name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "complete",
+                  "partial",
+                  "insufficient_data",
+                  "not_applicable",
+                  "not_selected"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "lead",
+                  "cross_check",
+                  "component",
+                  "unavailable"
+                ]
+              },
+              "reason": {
+                "$ref": "common.schema.json#/$defs/claim"
+              },
+              "assumption_point_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "current_values": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "scenario": {
+                      "enum": [
+                        "bear",
+                        "base",
+                        "bull"
+                      ]
+                    },
+                    "value_point_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "availability": {
+                      "enum": [
+                        "available",
+                        "missing",
+                        "not_meaningful"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "common.schema.json#/$defs/claim"
+                    }
+                  },
+                  "required": [
+                    "scenario",
+                    "value_point_id",
+                    "availability",
+                    "reason"
+                  ]
+                }
+              },
+              "annual_rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "scenario": {
+                      "enum": [
+                        "bear",
+                        "base",
+                        "bull"
+                      ]
+                    },
+                    "period_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "target_date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "input_point_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    },
+                    "price_point_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "entry_prices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "hurdle_rate_point_id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "price_point_id": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "hurdle_rate_point_id",
+                          "price_point_id"
+                        ]
+                      }
+                    },
+                    "annual_return_point_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "availability": {
+                      "enum": [
+                        "available",
+                        "missing",
+                        "not_meaningful"
+                      ]
+                    },
+                    "reason": {
+                      "$ref": "common.schema.json#/$defs/claim"
+                    }
+                  },
+                  "required": [
+                    "scenario",
+                    "period_id",
+                    "target_date",
+                    "input_point_ids",
+                    "price_point_id",
+                    "entry_prices",
+                    "annual_return_point_id",
+                    "availability",
+                    "reason"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "method_id",
+              "display_name",
+              "status",
+              "role",
+              "reason",
+              "assumption_point_ids",
+              "current_values",
+              "annual_rows"
+            ]
+          },
+          "minItems": 2,
+          "allOf": [
+            {
+              "contains": {
+                "properties": {
+                  "method_id": {
+                    "const": "pe"
+                  }
+                },
+                "required": [
+                  "method_id"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": {
+                "properties": {
+                  "method_id": {
+                    "const": "dcf"
+                  }
+                },
+                "required": [
+                  "method_id"
+                ]
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          ]
+        },
+        "calculation_steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "point_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "formula_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "input_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              },
+              "expression": {
+                "type": "string",
+                "minLength": 1
+              },
+              "substitution": {
+                "type": "string",
+                "minLength": 1
+              },
+              "explanation": {
+                "$ref": "common.schema.json#/$defs/claim"
+              },
+              "context_refs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "role": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "artifact": {
+                      "$ref": "common.schema.json#/$defs/artifactReference"
+                    },
+                    "json_pointer": {
+                      "type": "string",
+                      "pattern": "^/"
+                    }
+                  },
+                  "required": [
+                    "role",
+                    "artifact",
+                    "json_pointer"
+                  ]
+                }
+              },
+              "context_constants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {
+                      "type": [
+                        "string",
+                        "number"
+                      ]
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "value",
+                    "unit",
+                    "reason"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "point_id",
+              "formula_id",
+              "input_ids",
+              "expression",
+              "substitution",
+              "explanation"
+            ],
+            "anyOf": [
+              {
+                "properties": {
+                  "input_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "context_refs": {
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "context_refs"
+                ]
+              }
+            ]
+          }
+        },
+        "sensitivities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method_id": {
+                "enum": [
+                  "pe",
+                  "dcf",
+                  "p_fcf",
+                  "ev_revenue",
+                  "ev_ebitda",
+                  "sotp",
+                  "p_tbv",
+                  "residual_income",
+                  "affo",
+                  "nav",
+                  "rnpv"
+                ]
+              },
+              "scenario": {
+                "enum": [
+                  "bear",
+                  "base",
+                  "bull"
+                ]
+              },
+              "held_point_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "axes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "metric": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "point_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "metric",
+                    "point_ids"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 2
+              },
+              "cells": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "coordinate_point_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    },
+                    "value_point_id": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "coordinate_point_ids",
+                    "value_point_id"
+                  ]
+                }
+              },
+              "explanation": {
+                "$ref": "common.schema.json#/$defs/claim"
+              }
+            },
+            "required": [
+              "id",
+              "method_id",
+              "scenario",
+              "held_point_ids",
+              "axes",
+              "cells",
+              "explanation"
+            ]
+          }
+        },
+        "forecast_coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider_target": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Soft target for accepted reputable publishers, distinct from verified independent estimate groups."
+            },
+            "providers_attempted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "eligible_independent_groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "requirement_met": {
+              "type": "boolean",
+              "description": "Whether the soft accepted-provider target is met. This flag does not claim that the publishers use independent underlying datasets."
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            },
+            "accepted_reputable_provider_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "minimum_quality_met": {
+              "type": "boolean",
+              "description": "At least one reputable source has usable comparable forecasts; missing extra providers may still yield partial work."
+            }
+          },
+          "required": [
+            "provider_target",
+            "providers_attempted",
+            "eligible_independent_groups",
+            "requirement_met",
+            "note",
+            "accepted_reputable_provider_count",
+            "minimum_quality_met"
+          ]
+        },
+        "assumption_evidence_grade": {
+          "enum": [
+            "source_supported",
+            "assumption_heavy",
+            "insufficient"
+          ]
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/claim"
+          }
+        },
+        "readiness_gate": {
+          "$ref": "common.schema.json#/$defs/readinessGate"
+        }
+      },
+      "required": [
+        "run_mode",
+        "company",
+        "security",
+        "input_artifacts",
+        "periods",
+        "points",
+        "methods",
+        "calculation_steps",
+        "sensitivities",
+        "forecast_coverage",
+        "assumption_evidence_grade",
+        "limitations",
+        "readiness_gate"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "complete"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "forecast_coverage": {
+                "properties": {
+                  "requirement_met": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "company": {
+                "$ref": "common.schema.json#/$defs/company"
+              },
+              "security": {
+                "$ref": "common.schema.json#/$defs/security"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "complete",
+              "partial"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "properties": {
+              "readiness_gate": {
+                "properties": {
+                  "status": {
+                    "const": "passed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

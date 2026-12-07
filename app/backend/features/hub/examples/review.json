@@ -1,0 +1,24 @@
+{
+  "id": "ih_212b613be994eeaf8725de09",
+  "expected_revision": 1,
+  "tags": {
+    "domain": [
+      "Community life"
+    ],
+    "field": [
+      "Public libraries"
+    ],
+    "subject": [
+      "Library programs"
+    ],
+    "topic": [
+      "Seed libraries"
+    ],
+    "focus": [
+      "Packets taken",
+      "Bean selection"
+    ]
+  },
+  "weight": 1,
+  "reason": "I lean toward believing the reported uptake. I would want the underlying weekly counts."
+}

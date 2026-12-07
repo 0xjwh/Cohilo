@@ -1,0 +1,11 @@
+{
+  "id": "companyMetaService",
+  "version": "1.0.0",
+  "description": "Resolve the issuer, traded security, fiscal calendar and sourced business metadata.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [],
+  "implementation_status": "agent_contract_only"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.1.0",
+  "service": "valuationService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "normalized_data": {
+      "path": "../fixtures/normalizationService.output.json",
+      "service": "normalizationService",
+      "schema_version": "1.1.0",
+      "content_hash": "9b9f197f82f87200a23f6b1825f99090bf4d6bc277b0c33d5ee9bb527ca8108e"
+    },
+    "assumptions": {
+      "path": "../fixtures/assumptionService.output.json",
+      "service": "assumptionService",
+      "schema_version": "1.1.0",
+      "content_hash": "5d0f218f07622183b645fbd5beae768a2db877364a24c885377453b53195f639"
+    }
+  },
+  "options": {
+    "run_mode": "synthetic_fixture",
+    "methods_requested": [
+      "pe",
+      "dcf"
+    ],
+    "investor_hurdle_rates": [
+      0.1
+    ],
+    "distributions_in_returns": "excluded",
+    "missing_input_policy": "continue_partial"
+  }
+}

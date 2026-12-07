@@ -1,0 +1,48 @@
+.forecast-review-tables { margin-top:24px; }
+.forecast-review-tables > .muted { margin-bottom:8px; }
+.forecast-review-policy { color:var(--muted); font-size:13px; margin-bottom:18px; }
+.forecast-review-block + .forecast-review-block { margin-top:24px; }
+.forecast-review-block > h3 { font-size:17px; margin-bottom:10px; }
+.forecast-review-scroll { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:9px; isolation:isolate; }
+.forecast-review-table { border-collapse:separate; border-spacing:0; width:100%; min-width:1050px; font-size:14px; }
+.forecast-review-table th,.forecast-review-table td { padding:12px; min-width:170px; vertical-align:top; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--white); }
+.forecast-review-table thead th { position:sticky; top:0; z-index:3; background:#edf2e8; font-size:14px; color:var(--ink); }
+.forecast-review-table tr > :first-child { position:sticky; left:0; min-width:135px; max-width:150px; z-index:2; background:#f7f9f4; }
+.forecast-review-table thead tr > :first-child { z-index:5; background:#e7efdf; }
+.forecast-review-table tr > :last-child { position:sticky; right:0; min-width:210px; max-width:250px; z-index:2; background:#edf5e4; border-left:2px solid #b2ca99; border-right:0; }
+.forecast-review-table thead tr > :last-child { z-index:4; background:#deebce; }
+.forecast-review-table tr:last-child > * { border-bottom:0; }
+.forecast-review-variable { font-weight:600; color:var(--ink); }
+.forecast-review-variable > small,.forecast-review-final > small,.forecast-review-manual > small { display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:7px; line-height:1.4; }
+.forecast-review-option { display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:7px; margin:-3px; border-radius:6px; border:1px solid transparent; }
+.forecast-review-option:has(input:checked) { background:#e8f2df; border-color:#8aab70; }
+.forecast-review-option input { margin:3px 0 0; accent-color:var(--green); width:16px; height:16px; flex:0 0 auto; }
+.forecast-review-option strong,.forecast-review-option small { display:block; }
+.forecast-review-option small { margin-top:4px; font-size:12px; color:var(--muted); }
+.forecast-review-option.needs-verification small { color:#8b5a26; }
+.forecast-review-observation + .forecast-review-observation { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
+.forecast-review-evidence { margin-top:9px; font-size:12px; color:var(--muted); }
+.forecast-review-evidence summary { cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.forecast-review-evidence p { margin-top:6px; max-width:24em; overflow-wrap:anywhere; }
+.forecast-review-gap { display:block; font-size:13px; color:var(--muted); line-height:1.45; }
+.forecast-review-use,.forecast-review-clear { display:block; color:var(--green); background:transparent; border:1px solid #b6c9a7; padding:7px 9px; border-radius:5px; text-align:left; font-size:13px; cursor:pointer; }
+.forecast-review-use { margin-top:9px; }
+.forecast-review-use:hover,.forecast-review-clear:hover { background:#e3edd9; }
+.forecast-review-agent > small { display:block; margin:5px 0 10px; font-size:12px; color:var(--muted); }
+.forecast-review-calculation { margin-top:14px; }
+.forecast-review-calculation > small { display:block; color:#8b5a26; }
+.forecast-review-calculation > p { font-size:12px; margin-top:5px; overflow-wrap:anywhere; }
+.forecast-review-manual label { display:block; font-size:13px; font-weight:500; }
+.forecast-review-manual input { margin-top:8px; width:100%; min-width:140px; padding:8px; border:1px solid #b8c6b6; border-radius:5px; font-size:14px; background:white; color:var(--ink); }
+.forecast-review-manual input.is-active { border-color:#668b45; box-shadow:0 0 0 1px #668b45; }
+.forecast-review-manual input[aria-invalid="true"] { border-color:#a64f37; box-shadow:0 0 0 1px #a64f37; }
+.forecast-review-error { font-size:12px; color:#943f2f; margin-top:7px; }
+.forecast-review-final > strong { display:block; font-size:17px; overflow-wrap:anywhere; }
+.forecast-review-final-note { margin-top:7px; font-size:12px; color:var(--muted); line-height:1.45; max-width:20em; }
+.forecast-review-final.has-error { background:#fff1e8 !important; }
+.forecast-review-clear { margin-top:13px; font-size:12px; }
+@media (max-width:570px) {
+  .forecast-review-table tr > :first-child { min-width:110px; max-width:120px; padding:10px 8px; }
+  .forecast-review-table tr > :last-child { position:static; min-width:190px; }
+  .forecast-review-scroll { max-height:65vh; }
+}

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/normalizationService/1.1.0/input.schema.json",
+  "title": "normalizationService input contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "normalizationService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "company_metadata": {
+          "$ref": "common.schema.json#/$defs/artifactReference",
+          "properties": {
+            "service": {
+              "const": "companyMetaService"
+            }
+          }
+        },
+        "earnings_reports": {
+          "$ref": "common.schema.json#/$defs/artifactReference",
+          "properties": {
+            "service": {
+              "const": "earningsReportService"
+            }
+          }
+        },
+        "forecasts": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference",
+              "properties": {
+                "service": {
+                  "const": "forecastService"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "market_data": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference",
+              "properties": {
+                "service": {
+                  "const": "marketDataService"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readiness_review": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "service": {
+                  "const": "reviewService"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "company_metadata",
+        "earnings_reports",
+        "forecasts",
+        "market_data",
+        "readiness_review"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_mode": {
+          "enum": [
+            "research",
+            "synthetic_fixture"
+          ]
+        },
+        "target_currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "historical_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "forecast_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "incompatible_basis_policy": {
+          "const": "separate"
+        },
+        "missing_input_policy": {
+          "enum": [
+            "continue_partial",
+            "fail"
+          ]
+        }
+      },
+      "required": [
+        "run_mode",
+        "target_currency",
+        "historical_years",
+        "forecast_years",
+        "incompatible_basis_policy",
+        "missing_input_policy"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

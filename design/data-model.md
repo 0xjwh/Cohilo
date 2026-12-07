@@ -1,0 +1,73 @@
+# Workspace data model
+
+The deployed application uses one PostgreSQL database. Dashboard and Trading Coach own named schemas. The other tables live in the migration connection’s default schema, ordinarily `public`. Domain repositories own their transactions and validation. Applications exchange data across domains only through declared interfaces, including the version-pinned Hub handoff. [SQL migrations](../app/backend/migrations) · [Application composition](../app/backend/application.py)
+
+## Relational inventory
+
+| Relation | Key | Stored data and relationships |
+| --- | --- | --- |
+| `workspace_migrations` | `name` | SHA-256 of the applied SQL file and application time. The migration runner creates this table before executing domain scripts. |
+| `workspace_setup` | `step` | Completion time for setup actions. The managed desktop import records its marker after all selected imports finish. |
+| `dashboard.monitors` | `id` | Monitor definition and state as validated JSON text, stable insertion-order identity, refresh lease token and expiry. |
+| `dashboard.history` | `seq` | Append-only observations and errors as JSON text. `monitor_id` references the monitor. Indexed by monitor and sequence. |
+| `dashboard.notices` | `id` | Alert, release URL, timestamp and acknowledged flag. Unique `(monitor_id,dedup)` prevents duplicate delivery of an event. |
+| `dashboard.evidence` | `hash` | Compressed original response bytes in `bytea`, keyed by SHA-256 of the uncompressed evidence. Monitor/history JSON carries the evidence references. |
+| `dashboard.legacy_import` | `singleton` | Original SQLite snapshot digest and table counts as JSONB. |
+| `trading.journal_versions` | `revision` | A complete immutable JSONB journal document, including trade state, rules, analyses and saved agent evidence. |
+| `trading.chart_evidence` | `hash` | Raw provider response as `bytea`, keyed by SHA-256. |
+| `trading.chart_attempts` | `request_key` | Cached request outcome as JSONB. Optional `evidence_hash` references the raw response. The request identity hashes its source URL, which includes the requested window. |
+| `trading.import_files` | `path` | Original extraction, journal/history and chart-cache files under their relative names, with SHA-256 and original bytes. |
+| `trading.legacy_import` | `singleton` | Imported directory digest and counts as JSONB. |
+| `hub_revisions` | `(hub_id,revision)` | Original-schema record as JSONB with retained source text, metadata, limitations, summary, labels, user assessment and attachment inventory. ID derives from the canonical source URL. Reads validate and project older versions into the current view. |
+| `valuation_records` | `record_id` | Rebuildable JSONB view of validated run artifacts. Stable ID derives from the workspace-relative financial artifact path. Listings read the underlying files before upserting current views. |
+| `valuation_messages` | `(record_id,position)` | Ordered role and plain-text content. Legacy transcripts can be imported before their financial files have been indexed. |
+| `valuation_settings` | `name` | Private string settings such as the linked project thread. |
+| `valuation_dispatches` | `record_id` | Whole-request conversation delivery state. Per-stage worker execution uses agent_jobs. Prepared stage requests and human decisions are stored in the tables below. |
+| `valuation_run_requests` | `record_id` | Immutable dated estimation request with its relative export path, validated JSONB, exact source bytes and SHA-256. SQL can list a pending request and restore the missing original representation. |
+| `valuation_review_records` | `record_id` | Completed review cutover, source-stage issues and security identity. |
+| `valuation_review_revisions` | `(record_id,revision)` | Append-only validated review documents with approvals, comments, source selections, customizations and prepared job identities. The highest committed revision is current. |
+| `valuation_stage_documents` | `(record_id,stage_id,kind,relative_path)` | Baseline and accepted service inputs and outputs, plus prepared job requests. JSONB supports inspection. Exact bytes and SHA-256 preserve financial fingerprints and worker exports. |
+| `valuation_hub_links` | `(record_id,hub_id,revision)` | Linked time and validated one-item bundle as JSONB. Foreign keys reference the valuation record and exact Hub revision. The bundle includes source text, attribution, assessment and attachment references. |
+| `agent_execution_preferences` | `singleton` | Shared `use_api` boolean and optimistic revision. Default off; contains no credentials. A transaction snapshots the preference when enqueueing a new job. |
+| `agent_jobs` | `job_id` | Feature, record and stage, frozen request JSONB and hash, immutable billing mode (`codex` or `api`), queue expiry, current attempt, attempt count, status and error. Duplicate submissions and retries preserve the original mode. Success stores validated service input/output, per-file hashes, immutable archive path and digest in result JSONB. A partial unique index permits one queued or running job per feature, record and stage. |
+| `agent_job_attempts` | `attempt_id` (UUID) | Foreign key to the job, unique ordinal per job, worker ID, attempt token hash, heartbeat, lease expiry, execution deadline, progress, status and finish details. The job’s composite foreign key identifies its own current attempt. |
+| `portfolio_snapshots` | `snapshot_id` | Immutable JSONB representation of a supplied workbook snapshot. ID is SHA-256 of its canonical JSON. A separate indexed SHA-256 identifies the source workbook. |
+| `portfolio_current` | `singleton` | Foreign key to the active snapshot. A new imported snapshot advances the pointer. |
+| `portfolio_drafts` | `(workbook_sha256,revision)` | Validated planning edits as JSONB, with save time. Multiple snapshot documents can represent one workbook fingerprint. |
+
+The concrete column checks and indexes are in the workspace, Dashboard, Trading, Hub, valuation, Portfolio and agent-job migrations. [Workspace](../app/backend/migrations/001_workspace.sql) · [Dashboard](../app/backend/migrations/010_dashboard.sql) · [Trading](../app/backend/migrations/020_trading.sql) · [Hub](../app/backend/migrations/030_hub.sql) · [Valuation](../app/backend/migrations/040_valuation.sql) · [Portfolio](../app/backend/migrations/050_portfolio.sql) · [Agent jobs](../app/backend/migrations/060_agent_jobs.sql) · [Valuation reviews](../app/backend/migrations/070_valuation_reviews.sql) · [Agent billing](../app/backend/migrations/080_agent_billing.sql)
+
+## Files that travel with the database
+
+| Location | Purpose | Consistency rule |
+| --- | --- | --- |
+| `WORKSPACE_FILE_ROOT/hub/blobs/<sha256>` | The bytes of available Hub attachments, shared across revisions and exports. | Verify the digest before linking or exporting. Publish complete bytes under their content address before committing a revision that references them. A failed operation can leave an unreferenced file. |
+| `WORKSPACE_FILE_ROOT/hub/records/<id>/attachments/` | Human-readable copies of verified attachment blobs. | Copies can be repaired from the blob and immutable inventory. Editing a copy leaves the blob intact. |
+| `WORKSPACE_VALUATION_ROOT/StockValution/<ticker>/` | Requests, original issuer documents, provider evidence, versioned service artifacts, report HTML/PDF and historical records. | Preserve names and relative paths. Contract references resolve from their submitted JSON; validators check security, cutoff, source and hash where applicable. A database index hit alone cannot release a financial record. |
+| `StockValution/<ticker>/reviews/<record_id>/` | Legacy review archives and job exports for file-based tools. | Keep historical bytes. The deployed app reads committed review revisions and validated stage envelopes from PostgreSQL. File-only standalone operation retains its original lock and recovery rules. |
+| `StockValution/<ticker>/reviews/<record_id>/jobs/<job_id>/.agent-results/<sha256>.zip` | Immutable accepted archive for a worker result. The neighboring job directory holds the projected input, output and evidence. | Save the verified archive before committing SQL. Verify its saved digest on recovery, write complete files atomically and publish output.json last. |
+| External source workbook and legacy inputs | The original workbook and standalone application files supplied for import. | The importer reads selected inputs. PostgreSQL preserves the extracted portfolio snapshot, workbook fingerprint and separate draft history. Keep the original workbook for byte-level provenance. |
+
+In Compose the named volumes `database`, `files` and `valuations` mount at `/var/lib/postgresql/data`, `/var/lib/research/files` and `/var/lib/research/valuation/StockValution` respectively. Financial artifacts resolve within the writable valuation root; a real volume mount satisfies the containment checks. A managed Mac uses a private PostgreSQL data directory and the paths in Settings. To restore the same workspace, capture a consistent database backup and both file trees at the same cutover point, with writers stopped or coordinated. Keep the application version and its migration/contract files with the restore record. Contracts load from app/backend/features/valuation, independently of the writable data root. [Compose](../compose.yaml) · [Settings](../app/backend/settings.py) · [Mac database lifecycle](../app/backend/desktop.py)
+
+## Writes, collisions and retries
+
+- **Dashboard.** A database advisory lock serializes short board writes. Read transactions use a repeatable snapshot. Refresh leases coordinate manual and scheduled source checks, with external source acquisition outside the board write transaction. [Dashboard repository](../app/backend/features/dashboard/repository.py)
+- **Trading Coach.** Journal edits take an advisory transaction lock, check the expected revision where supplied and append a complete successor. Chart refreshes lock the specific request key. A separate import lock coordinates cache writes and imports. [Trading repository](../app/backend/features/trading/repository.py)
+- **Information Hub.** Unique revision keys publish a single successor for concurrent writers. Duplicate capture reconciles against existing evidence. A stale review returns a conflict. Content-addressed files publish atomically, with verified staging on the destination volume when a cross-device link is unavailable. [Hub repository](../app/backend/features/hub/repository.py)
+- **Valuation Desk.** A per-record PostgreSQL advisory lock guards the expected transcript length and commits a user/assistant pair together. A unique claim prevents repeat dispatch. Pinning validates the revision and blob hashes before inserting the exported bundle. Repeating a pin preserves its original timestamp. A separate transaction lock on the valuation record serializes expected-revision writes, stage preparation and review cutover. Stages retain their original source hashes across reconstruction. [Valuation repository](../app/backend/features/valuation/repository.py) · [Research context service](../app/backend/features/valuation/evidence.py) · [SQL review repository](../app/backend/features/valuation/reviews.py)
+- **Agent execution.** A worker claims a queued row using `FOR UPDATE SKIP LOCKED`. Each claim creates an attempt with its own token and lease. Reads and job operations enforce queue, lease and hard execution deadlines. A timeout persists until the operator explicitly retries. The result and terminal state commit together before the legacy file view is populated. A repeated successful callback or workflow read can repair that view from the archived bytes. Human approval appends a separate SQL review revision after the financial checks. An altered document export cannot change the SQL result. [Job repository](../app/backend/jobs/repository.py) · [Validation and projection](../app/backend/features/valuation/execution.py)
+- **Portfolio.** A draft write locks the active snapshot pointer and validates the workbook fingerprint, expected revision, row IDs, planning years, numeric bounds and sign conventions. Conflicts preserve the previous draft. Identical current edits reuse their saved revision. [Portfolio repository](../app/backend/features/portfolio/repository.py)
+
+## Schema upgrades and legacy imports
+
+The runner sorts numbered SQL scripts, verifies the recorded sequence and SHA-256s, and applies pending scripts in a transaction under an advisory lock. An edited applied file or divergent history stops startup. Add a new numbered migration for subsequent schema changes. The managed desktop launcher checks available legacy sources once and records the completed cutover. Imports commit per domain, so an interrupted cutover retries the individual importers. [Migration runner](../app/backend/migrate.py) · [Import commands](../app/backend/manage.py)
+
+| Import | Boundary and retry behavior |
+| --- | --- |
+| Dashboard | Read one consistent SQLite snapshot of monitors, observations, notifications and checked evidence. Use an empty destination or the identical previously imported snapshot. Refresh leases start fresh. |
+| Trading | Import a stopped journal, original extraction, historical snapshots and chart cache. Retain named originals byte-for-byte and verify their hashes. A different snapshot requires an empty destination. |
+| Hub | Import each item’s ordered revision series in one database transaction. Compare existing content, verify blobs and stop on a gap or conflict. Valid earlier items remain committed. |
+| Valuation files | Copy and hash-check missing files under the original relative paths. Reuse an already-mounted tree. Conflicting destination bytes stop the operation. Rebuild the historical display index from validated files. With writers stopped, run `python -m research_workspace.features.valuation.backfill` after schema migration to import eligible requests and review history. Each record cutover commits independently. Repeating a completed cutover retains its SQL state. Original reports, source binaries and caches still require both file volumes and the database in a complete deployment backup. |
+| Valuation state | Open a read-only SQLite snapshot. Preserve existing settings and dispatches, append matching transcript history in order, and reject divergent history in one database transaction. |
+| Portfolio | Import a validated snapshot by its canonical digest. Reimports retain the existing copy. A newly inserted snapshot becomes active. Draft versions remain grouped by original workbook fingerprint. |

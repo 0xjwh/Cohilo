@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://informationhub.local/contracts/v4/query.schema.json",
+  "title": "Retrieve saved items by tag",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "path": {
+      "description": "Compatibility input. Each position requires a tag at the corresponding level, beginning with domain.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "default": []
+    },
+    "tags": {
+      "description": "Match these exact tags anywhere on the record using match=all or any.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true,
+      "default": [],
+      "format": "distinct-tag-values"
+    },
+    "match": {
+      "type": "string",
+      "enum": [
+        "all",
+        "any"
+      ],
+      "default": "all"
+    },
+    "reviewed_only": {
+      "description": "Restrict to records whose tag groups the user has reviewed.",
+      "type": "boolean",
+      "default": false
+    },
+    "level_tags": {
+      "description": "Require at least one of the supplied tags per populated level. All specified levels must match. An empty group imposes no filter.",
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "domain": {
+          "$ref": "#/$defs/levelFilter"
+        },
+        "field": {
+          "$ref": "#/$defs/levelFilter"
+        },
+        "subject": {
+          "$ref": "#/$defs/levelFilter"
+        },
+        "topic": {
+          "$ref": "#/$defs/levelFilter"
+        },
+        "focus": {
+          "$ref": "#/$defs/levelFilter"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "levelFilter": {
+      "type": "array",
+      "uniqueItems": true,
+      "format": "distinct-tag-values",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  }
+}

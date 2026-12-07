@@ -1,0 +1,11 @@
+# Production dependency entry point. Install with -c requirements.lock for the tested resolved versions.
+# Include the valuation JSON-schema validation requirements using a path relative to this file.
+-r features/valuation/requirements-contracts.txt
+# Include the Hub schema/reference validation requirements.
+-r features/hub/requirements.txt
+# FastAPI implements the application HTTP routes and request/response contracts.
+fastapi==0.165.0
+# Uvicorn serves the ASGI application inside the deployed container.
+uvicorn==0.55.0
+# Psycopg is the PostgreSQL driver; the binary extra provides the packaged client implementation.
+psycopg[binary]==3.3.9

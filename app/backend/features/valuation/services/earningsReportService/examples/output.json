@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.1.0",
+  "service": "earningsReportService",
+  "run_id": "fictional_fixture_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "failed",
+  "data": {
+    "security_id": null,
+    "periods": [],
+    "points": [],
+    "reports": [],
+    "coverage": {
+      "requested_completed_years": 5,
+      "completed_fiscal_year_ids": [],
+      "newer_fiscal_quarter_ids": [],
+      "complete": false,
+      "reason": "The fictional metadata artifact does not identify a real issuer.",
+      "required_completed_fiscal_year_ids": [
+        "FY2022",
+        "FY2023",
+        "FY2024",
+        "FY2025",
+        "FY2026"
+      ],
+      "missing_completed_fiscal_year_ids": [
+        "FY2022",
+        "FY2023",
+        "FY2024",
+        "FY2025",
+        "FY2026"
+      ],
+      "requested_quarters_count": 8,
+      "required_fiscal_quarter_ids": [
+        "FY2025Q1",
+        "FY2025Q2",
+        "FY2025Q3",
+        "FY2025Q4",
+        "FY2026Q1",
+        "FY2026Q2",
+        "FY2026Q3",
+        "FY2026Q4"
+      ],
+      "covered_fiscal_quarter_ids": [],
+      "missing_fiscal_quarter_ids": [
+        "FY2025Q1",
+        "FY2025Q2",
+        "FY2025Q3",
+        "FY2025Q4",
+        "FY2026Q1",
+        "FY2026Q2",
+        "FY2026Q3",
+        "FY2026Q4"
+      ],
+      "quarterly_reporting_complete": false,
+      "annual_actual_coverage": []
+    },
+    "missing_fields": [
+      {
+        "field": "reports",
+        "reason": "No real issuer documents were downloaded or summarized in this fixture."
+      }
+    ]
+  },
+  "sources": [],
+  "issues": [
+    {
+      "code": "FICTIONAL_FIXTURE",
+      "severity": "info",
+      "stage": "earningsReportService",
+      "message": "Contract example only. No live research was performed, and no financial facts are asserted."
+    }
+  ],
+  "artifacts": []
+}

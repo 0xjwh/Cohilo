@@ -1,0 +1,78 @@
+# Prepared deployment entry point for a disposable/development website on an existing Docker host.
+# This workflow does not provision a cloud VM or reconfigure the personal macOS workstation.
+name: Deploy development website
+# Deployment is deliberate; pull requests run the separate hosted verification workflow only.
+on: workflow_dispatch
+# The deployment job reads source; it does not publish commits or request cloud credentials.
+permissions:
+  contents: read
+# Serialize deployments to this one environment and let an in-progress operation finish.
+concurrency:
+  group: research-development-deployment
+  cancel-in-progress: false
+jobs:
+  verify:
+    # Only the private repository's default branch may reach a persistent deployment runner.
+    if: github.event.repository.private && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # Reuse the same full test/build/browser/Compose checks used for ordinary development.
+    uses: ./.github/workflows/verify.yml
+  deploy:
+    # Do not start deployment when the verification workflow failed or was skipped.
+    needs: verify
+    # Repeat the trusted-ref boundary at the job that can access the target machine.
+    if: github.event.repository.private && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # Register this label only on the intended Linux development host with Docker available.
+    runs-on: [self-hosted, Linux, research-dev-deploy]
+    # Keep deployment variables and the scoped 1Password bootstrap token in this GitHub Environment.
+    environment: research-development
+    # Bound build/startup work; a timeout does not delete containers, credentials or data.
+    timeout-minutes: 45
+    env:
+      # A stable absolute path outside the checkout survives actions/checkout cleanup.
+      APP_ENV_FILE: ${{ vars.APP_ENV_FILE }}
+      # Keep the same project name across runs so Docker reuses this environment's volumes.
+      APP_PROJECT: ${{ vars.APP_PROJECT || 'research-dev' }}
+      # This is an op:// locator for the complete deployment env document, not its contents.
+      APP_ENV_REFERENCE: ${{ vars.APP_ENV_REFERENCE }}
+    steps:
+      # Pin reviewed source retrieval; do not leave a GitHub credential in the checkout's Git config.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4; verified 2026-12-06
+        with:
+          persist-credentials: false
+      - name: Validate durable configuration and preview
+        shell: bash
+        run: |
+          # Fail before loading secrets if environment configuration is missing or unsafe.
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          path = Path(os.environ['APP_ENV_FILE'])
+          checkout = Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          if not path.is_absolute() or path.resolve() == checkout or checkout in path.resolve().parents:
+              raise SystemExit('APP_ENV_FILE must be absolute and outside the runner checkout.')
+          if not os.environ['APP_ENV_REFERENCE'].startswith('op://'):
+              raise SystemExit('Set APP_ENV_REFERENCE to the dedicated automation-vault item field.')
+          PY
+          # Preview uses no Docker mutation and prints no credentials.
+          python3 deploy/app.py --project "$APP_PROJECT" --env-file "$APP_ENV_FILE"
+      - name: Resolve the development deployment credentials
+        id: deployment_secrets
+        # Immutable commit behind official v5.0.2; verified from GitHub's signed tag on 2026-12-06.
+        uses: 1password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8
+        with:
+          # Make the result a step output instead of exposing it to every later job step.
+          export-env: false
+        env:
+          # This authenticates a machine identity to one dedicated automation vault.
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          # The field contains the generated deployment env document; never echo its result.
+          DEPLOY_ENV: ${{ env.APP_ENV_REFERENCE }}
+      - name: Start and verify the website
+        shell: bash
+        env:
+          # Pass the resolved document through the environment, never inline in shell source.
+          WORKSPACE_DEPLOY_ENV: ${{ steps.deployment_secrets.outputs.DEPLOY_ENV }}
+        run: |
+          # The launcher writes a new private env file or verifies an identical existing one,
+          # then builds/starts Compose and checks readiness. It never deletes data volumes.
+          python3 deploy/app.py --project "$APP_PROJECT" --env-file "$APP_ENV_FILE" --env-source WORKSPACE_DEPLOY_ENV --apply

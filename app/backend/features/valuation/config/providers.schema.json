@@ -1,0 +1,624 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/config/providers.schema.json",
+  "title": "Secret-free provider profile",
+  "description": "Lists provider choices and local credential variable names. The project profile uses .env.local for both API keys and website sign-ins.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "credentials": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "environment_file": {
+          "const": ".env.local"
+        },
+        "file_autoload": {
+          "const": false
+        },
+        "requires_explicit_user_refresh_authorization": {
+          "const": true
+        },
+        "never_echo_secret_values": {
+          "const": true
+        },
+        "variable_names_only": {
+          "const": true
+        },
+        "website_sign_in": {
+          "const": "user_managed_in_browser"
+        },
+        "website_environment_file": {
+          "enum": [
+            ".env.local",
+            ".env.web.local"
+          ],
+          "description": "Website credential file. The current project uses .env.local. Older profiles may specify a separate .env.web.local."
+        }
+      },
+      "required": [
+        "environment_file",
+        "file_autoload",
+        "requires_explicit_user_refresh_authorization",
+        "never_echo_secret_values",
+        "variable_names_only"
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "prefer_api": {
+          "type": "boolean",
+          "description": "Controls acquisition order. Both selected API and website channels participate in the run."
+        },
+        "allow_unselected_providers": {
+          "type": "boolean"
+        },
+        "allow_legacy_web_fallback": {
+          "type": "boolean"
+        },
+        "missing_credential_action": {
+          "type": "string",
+          "description": "Action when a route's required credential is unavailable. Website routes with no_account_needed or optional_login can start signed out."
+        },
+        "missing_website_login_action": {
+          "const": "try_signed_out_with_configured_access_method",
+          "default": "try_signed_out_with_configured_access_method",
+          "description": "For selected public_website and manual_website routes with no_account_needed or optional_login, inspect the public page while signed out. Empty optional credentials do not skip a website."
+        },
+        "unavailable_selected_api_action": {
+          "type": "string"
+        },
+        "zero_usable_source_action": {
+          "type": "string"
+        },
+        "historical_report_policy": {
+          "type": "string"
+        },
+        "website_review": {
+          "type": "string"
+        },
+        "required_access_channels": {
+          "const": [
+            "api",
+            "website"
+          ],
+          "description": "Required channel classes for a requested forecast check. Selected APIs and selected websites are both assessed."
+        },
+        "website_check_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required_for_selected_website_routes": {
+              "const": true
+            },
+            "scope": {
+              "const": "one_off_public_forecast_review"
+            },
+            "method_order": {
+              "const": [
+                "web_reader",
+                "browser"
+              ]
+            },
+            "try_browser_when_reader_fails_or_table_is_incomplete": {
+              "const": true
+            },
+            "api_result_can_skip_website": {
+              "const": false
+            },
+            "empty_optional_login_can_skip_website": {
+              "const": false
+            },
+            "record_method_url_time_and_outcome": {
+              "const": true
+            },
+            "bypass_access_controls": {
+              "const": false
+            },
+            "user_browser_connection": {
+              "const": "explicitly_connected_only"
+            }
+          },
+          "required": [
+            "required_for_selected_website_routes",
+            "scope",
+            "method_order",
+            "try_browser_when_reader_fails_or_table_is_incomplete",
+            "api_result_can_skip_website",
+            "empty_optional_login_can_skip_website",
+            "record_method_url_time_and_outcome",
+            "bypass_access_controls",
+            "user_browser_connection"
+          ]
+        },
+        "browser_access_policy_path": {
+          "const": "config/browser_access.json",
+          "description": "Project-root-relative Chrome inspection policy, including the exact allowed origins and ticker URL templates. Actual extension permissions are managed separately.",
+          "default": "config/browser_access.json"
+        }
+      },
+      "required": [
+        "prefer_api",
+        "allow_unselected_providers",
+        "allow_legacy_web_fallback",
+        "missing_credential_action",
+        "unavailable_selected_api_action",
+        "zero_usable_source_action",
+        "historical_report_policy"
+      ]
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "fmp",
+              "alphavantage",
+              "finnhub",
+              "eodhd",
+              "massive",
+              "yfinance",
+              "fiscal_ai",
+              "visible_alpha",
+              "equibles",
+              "stock_analysis",
+              "fintel",
+              "chartmill",
+              "business_quant",
+              "moomoo",
+              "stocknear",
+              "tenet",
+              "marketscreener",
+              "tikr",
+              "koyfin",
+              "seeking_alpha",
+              "zacks"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Include this provider in the next authorized run within its service and access scope. Saving credentials does not change this flag."
+          },
+          "credential_env": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "credential_required": {
+            "type": "boolean"
+          },
+          "services": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "forecastService",
+                "marketDataService"
+              ]
+            }
+          },
+          "access_note": {
+            "type": "string"
+          },
+          "access_method": {
+            "enum": [
+              "api",
+              "licensed_export",
+              "public_website",
+              "manual_website",
+              "provider_connector"
+            ],
+            "description": "Primary forecast route. A manual website is for a person to inspect in their browser, including while signed out when public. A permitted vendor file can be imported separately via licensed_sample."
+          },
+          "setup_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "description": "Official account, API key or public product page."
+          },
+          "forecast_url": {
+            "type": "string",
+            "description": "Official page, endpoint documentation or template for the issuer forecast."
+          },
+          "licensed_sample": {
+            "description": "Optional permission-cleared vendor export or sample for offline assessment. Both paths resolve relative to this provider profile. Supply the exact dataset and permission for local model use.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "original_path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "csv_path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "permission_reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Terms URL or recorded vendor grant covering local import and retention of this file."
+                  },
+                  "underlying_dataset": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "mapped_from_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$",
+                    "description": "Required when the mapped CSV differs from the original file. SHA-256 of the original used to prepare the CSV."
+                  }
+                },
+                "required": [
+                  "original_path",
+                  "csv_path",
+                  "permission_reference"
+                ]
+              }
+            ]
+          },
+          "account_type": {
+            "enum": [
+              "api_key",
+              "api_token",
+              "no_account_needed",
+              "optional_login",
+              "website_login",
+              "connector_sign_in",
+              "licensed_file"
+            ],
+            "description": "Account used by this route. Public routes work with empty credentials. Website usernames and passwords are optional local entries for the account holder."
+          },
+          "username_env": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9_]*_USERNAME$",
+            "description": "Name in the private website file, or null when this route uses no website login."
+          },
+          "password_env": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9_]*_PASSWORD$",
+            "description": "Name in the private website file, or null when this route uses no website login."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "enabled",
+          "credential_env",
+          "credential_required",
+          "services",
+          "access_note"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "fiscal_ai"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "access_method": {
+                  "const": "api"
+                },
+                "credential_env": {
+                  "const": "FISCAL_AI_API_KEY"
+                },
+                "credential_required": {
+                  "const": true
+                },
+                "services": {
+                  "const": [
+                    "forecastService"
+                  ]
+                }
+              },
+              "required": [
+                "access_method"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "id": {
+                  "const": "visible_alpha"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            },
+            "then": {
+              "properties": {
+                "access_method": {
+                  "const": "licensed_export"
+                },
+                "credential_env": {
+                  "const": null
+                },
+                "credential_required": {
+                  "const": false
+                },
+                "services": {
+                  "const": [
+                    "forecastService"
+                  ]
+                }
+              },
+              "required": [
+                "access_method"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "subscription_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "const": "USD"
+        },
+        "current_spend_authorized": {
+          "const": 0
+        },
+        "annual_target": {
+          "type": "number",
+          "minimum": 0
+        },
+        "annual_ceiling": {
+          "type": "number",
+          "minimum": 0
+        },
+        "aggregation": {
+          "const": "all subscriptions combined"
+        },
+        "allow_paid_trials_or_upgrades": {
+          "const": false
+        }
+      },
+      "required": [
+        "currency",
+        "current_spend_authorized",
+        "annual_target",
+        "annual_ceiling",
+        "aggregation",
+        "allow_paid_trials_or_upgrades"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "description",
+    "credentials",
+    "selection",
+    "providers"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "credentials": {
+            "required": [
+              "website_environment_file"
+            ]
+          },
+          "providers": {
+            "items": {
+              "required": [
+                "access_method",
+                "account_type",
+                "username_env",
+                "password_env"
+              ],
+              "allOf": [
+                {
+                  "if": {
+                    "properties": {
+                      "access_method": {
+                        "const": "api"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "account_type": {
+                        "enum": [
+                          "api_key",
+                          "api_token"
+                        ]
+                      },
+                      "credential_env": {
+                        "type": "string"
+                      },
+                      "credential_required": {
+                        "const": true
+                      },
+                      "username_env": {
+                        "type": "null"
+                      },
+                      "password_env": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "access_method": {
+                        "const": "licensed_export"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "account_type": {
+                        "enum": [
+                          "licensed_file"
+                        ]
+                      },
+                      "credential_env": {
+                        "type": "null"
+                      },
+                      "credential_required": {
+                        "const": false
+                      },
+                      "username_env": {
+                        "type": "null"
+                      },
+                      "password_env": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "access_method": {
+                        "const": "public_website"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "account_type": {
+                        "enum": [
+                          "no_account_needed"
+                        ]
+                      },
+                      "credential_env": {
+                        "type": "null"
+                      },
+                      "credential_required": {
+                        "const": false
+                      },
+                      "username_env": {
+                        "type": "string"
+                      },
+                      "password_env": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "access_method": {
+                        "const": "manual_website"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "account_type": {
+                        "enum": [
+                          "no_account_needed",
+                          "optional_login",
+                          "website_login"
+                        ]
+                      },
+                      "credential_env": {
+                        "type": "null"
+                      },
+                      "credential_required": {
+                        "const": false
+                      },
+                      "username_env": {
+                        "type": "string"
+                      },
+                      "password_env": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "access_method": {
+                        "const": "provider_connector"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "account_type": {
+                        "enum": [
+                          "connector_sign_in"
+                        ]
+                      },
+                      "credential_env": {
+                        "type": "null"
+                      },
+                      "credential_required": {
+                        "const": false
+                      },
+                      "username_env": {
+                        "type": "string"
+                      },
+                      "password_env": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

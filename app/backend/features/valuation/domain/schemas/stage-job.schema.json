@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/app/stages/1.0.0/job.schema.json",
+  "title": "Interactive stage execution request",
+  "description": "User review context for one agent stage. The agent builds and validates the separate service input before execution and pauses after saving the requested output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "ticker",
+    "stage_id",
+    "service",
+    "run_id",
+    "as_of",
+    "comment",
+    "customization",
+    "selections",
+    "source_output",
+    "dependencies",
+    "expected_output_path",
+    "input_path",
+    "following_stages",
+    "execution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ticker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage_id": {
+      "$ref": "#/$defs/stageId"
+    },
+    "service": {
+      "type": "string",
+      "enum": [
+        "companyMetaService",
+        "marketDataService",
+        "earningsReportService",
+        "forecastService",
+        "reviewService",
+        "normalizationService",
+        "assumptionService",
+        "valuationService",
+        "reportService"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "comment": {
+      "type": "string"
+    },
+    "customization": {
+      "type": "object",
+      "description": "User-requested instructions or next-run input changes. These are reviewed by the agent before mapping to a strict service input."
+    },
+    "selections": {
+      "$ref": "#/$defs/selections"
+    },
+    "source_output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/reference"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dependencies": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/stageId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/dependency"
+      }
+    },
+    "expected_output_path": {
+      "const": "output.json"
+    },
+    "input_path": {
+      "const": "input.json"
+    },
+    "following_stages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/stageId"
+      }
+    },
+    "execution": {
+      "const": "one_stage_then_pause_for_review"
+    }
+  },
+  "$defs": {
+    "stageId": {
+      "type": "string",
+      "enum": [
+        "company_metadata",
+        "market_data",
+        "earnings_reports",
+        "forecasts",
+        "data_readiness",
+        "normalized_data",
+        "assumptions",
+        "valuation",
+        "numeric_review",
+        "report",
+        "render_review"
+      ]
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "content_hash"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "selections": {
+      "type": "object",
+      "description": "Fiscal period to source point IDs. An empty draft can be saved. Approval separately checks completeness, point identity, fiscal mapping and accounting compatibility.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eps": {
+            "type": "string",
+            "minLength": 1
+          },
+          "revenue": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "content_hash",
+        "review_hash",
+        "review"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "review_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "comment",
+            "customization",
+            "selections",
+            "approved_hash"
+          ],
+          "properties": {
+            "comment": {
+              "type": "string"
+            },
+            "customization": {
+              "type": "object"
+            },
+            "selections": {
+              "$ref": "#/$defs/selections"
+            },
+            "approved_hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

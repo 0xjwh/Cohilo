@@ -1,0 +1,7 @@
+# Development/release-check dependencies extend the production dependency set.
+-r requirements.txt
+# HTTPX supplies the HTTP client used by application and integration tests.
+httpx==0.29.0
+# Install the managed desktop PostgreSQL helper only on macOS with Python 3.12.
+# The Linux container/VM uses its independently managed PostgreSQL service instead.
+pgserver==0.1.4 ; sys_platform == "darwin" and python_version == "3.12"

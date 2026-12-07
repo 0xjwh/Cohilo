@@ -1,0 +1,73 @@
+# Optional, operator-only database viewer. The existing db service has no host port.
+# Merge this optional overlay with the base Compose file after setup_database_browser.py provisions credentials.
+services:
+  # Add a pgAdmin browser interface; it connects to db over the existing private container network.
+  pgadmin:
+    # Pin the pgAdmin release and immutable image digest so the exact image is identifiable.
+    image: dpage/pgadmin4:9.19.0@sha256:3591b3d02910dcd817dec6fcaa681c278ba6966945283dd0ea0042731c330c83
+    # Restart unless the operator deliberately stops the viewer.
+    restart: unless-stopped
+    # Wait for PostgreSQL readiness before starting pgAdmin.
+    depends_on:
+      # Reference the database service from the base configuration.
+      db:
+        # Require its authenticated readiness query to succeed.
+        condition: service_healthy
+    # Remove all Linux capabilities from the viewer container.
+    cap_drop: [ALL]
+    # Prevent processes from gaining new privileges through setuid binaries or similar mechanisms.
+    security_opt: ["no-new-privileges:true"]
+    # Configure the web login and database password-file paths without embedding secret values here.
+    environment:
+      # This email-shaped value is the local pgAdmin login identifier; it does not send email.
+      PGADMIN_DEFAULT_EMAIL: operator@example.com
+      # Read the web-login password from the mounted secret file.
+      PGADMIN_DEFAULT_PASSWORD_FILE: /run/secrets/pgadmin_password
+      # Provide the PostgreSQL password-file source used by the pgAdmin image entrypoint.
+      PGPASS_FILE: /run/secrets/workspace_pgpass
+      # Listen on an unprivileged port inside the container.
+      PGADMIN_LISTEN_PORT: "8080"
+      # Disable the bundled mail service; it is unnecessary for this private viewer.
+      PGADMIN_DISABLE_POSTFIX: "1"
+    # Expose the viewer only on the VM loopback interface; use the documented SSH tunnel to reach it.
+    ports:
+      # The browser connects to host port 5050; traffic reaches container port 8080.
+      - "127.0.0.1:5050:8080"
+    # Mount only these two secret files into the viewer container.
+    secrets:
+      # The pgAdmin web login has its own credential.
+      - pgadmin_password
+      # The database credential belongs to the restricted workspace_reader role.
+      - workspace_pgpass
+    # Persist viewer settings and seed the pre-registered database connection.
+    volumes:
+      # Keep pgAdmin preferences across container recreation.
+      - pgadmin_config:/var/lib/pgadmin
+      # Import the read-only server registration; deploy/pgadmin-servers.md explains every JSON field.
+      - ./deploy/pgadmin-servers.json:/pgadmin4/servers.json:ro
+    # Check whether the pgAdmin HTTP service responds.
+    healthcheck:
+      # Run its bundled Python directly and request /misc/ping with a three-second HTTP timeout.
+      test: ["CMD", "/venv/bin/python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/misc/ping', timeout=3).close()"]
+      # Poll every fifteen seconds.
+      interval: 15s
+      # Allow five seconds for the complete check command.
+      timeout: 5s
+      # Allow eight failures before reporting unhealthy.
+      retries: 8
+      # Give initial setup thirty seconds before failures count.
+      start_period: 30s
+# Declare storage added by this optional overlay.
+volumes:
+  # Persistent pgAdmin configuration volume; separate from application records.
+  pgadmin_config:
+# Resolve secret files on the host running Compose. The setup helper creates these private files.
+secrets:
+  # Name the secret containing the viewer web password.
+  pgadmin_password:
+    # Select the current user and Compose project so separate installations retain separate credentials.
+    file: ${HOME}/.local/share/research-workspace/${COMPOSE_PROJECT_NAME}/database-browser/pgadmin-password
+  # Name the secret containing the database-reader pgpass entry.
+  workspace_pgpass:
+    # Read the reader credential from the matching project-specific directory.
+    file: ${HOME}/.local/share/research-workspace/${COMPOSE_PROJECT_NAME}/database-browser/pgpass

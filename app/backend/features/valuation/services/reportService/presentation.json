@@ -1,0 +1,385 @@
+{
+  "version": "1.0.0",
+  "description": "Generic presentation rules for the agent-operated report service. No company-specific figures or fixed analysis dates belong here.",
+  "front_matter": {
+    "title_template": "{issuer} ({ticker}) - valuation as of {analysis_date}",
+    "quote_timestamp_required": true,
+    "show_source_limitations": true,
+    "process_metadata_placement": "appendix"
+  },
+  "sections": [
+    {
+      "id": "identity",
+      "title": "Report summary",
+      "purpose": "Identify the company, analysis date, quote date and the main valuation question in a compact summary.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "glossary",
+      "title": "Terms used in this report",
+      "purpose": "Explain technical terms before the reader encounters the calculations.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "highlights",
+      "title": "What matters most",
+      "purpose": "Explain the assumptions, risks and opportunities that materially change the valuation.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "business",
+      "title": "How the business affects valuation",
+      "purpose": "Connect the company's revenue, profitability and investment needs to the forecast assumptions. Avoid a generic company description.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "forecast_evidence",
+      "title": "Forecasts and their sources",
+      "purpose": "Show published observations, selected inputs and clearly labelled calculated forecasts for each year. Separate historical cash flow from forward FCFF.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "valuation_results",
+      "title": "Valuation by scenario",
+      "purpose": "Show Bear, Base and Bull as separate groups. Within each group show every forecast year in order, with calculation details for each financial number.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "sensitivities",
+      "title": "What changes the valuation",
+      "purpose": "Show how a change in an assumption changes the result. Keep operating scenarios separate from changes in valuation multiples or discount rates.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "reconciliation",
+      "title": "Why the valuation methods differ",
+      "purpose": "Explain differences in the methods' earnings, cash-flow, timing and investment assumptions.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "professional_comparison",
+      "title": "Comparison with published analyst targets",
+      "purpose": "Compare published targets only when their dates, horizons and definitions are clear.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "conditions",
+      "title": "What needs to be confirmed",
+      "purpose": "Explain missing evidence, the conditions behind the conclusions and events that require an update.",
+      "placement": "main",
+      "required": true
+    },
+    {
+      "id": "input_audit",
+      "title": "Appendix: research coverage and settings",
+      "purpose": "Record submitted inputs, research settings and all provider attempts without interrupting the main analysis.",
+      "placement": "appendix",
+      "required": true
+    },
+    {
+      "id": "method_decisions",
+      "title": "Appendix: valuation methods considered",
+      "purpose": "Show each method's readable name, applicability and reason for inclusion or exclusion.",
+      "placement": "appendix",
+      "required": true
+    },
+    {
+      "id": "sources_and_quality",
+      "title": "Appendix: sources and calculation details",
+      "purpose": "Provide clickable source records and exact formulas, input values, assumptions and source links behind every financial number.",
+      "placement": "appendix",
+      "required": true
+    }
+  ],
+  "glossary": [
+    {
+      "id": "eps",
+      "term": "EPS",
+      "definition": "Earnings per share: profit attributable to common shareholders divided by the relevant share count. Adjusted EPS excludes specified accounting items and differs from reported EPS."
+    },
+    {
+      "id": "pe",
+      "term": "P/E",
+      "definition": "Price-to-earnings ratio: share price divided by earnings per share. In a forecast valuation, projected EPS multiplied by the assumed P/E gives a possible future share price."
+    },
+    {
+      "id": "p_fcf",
+      "term": "P/FCF",
+      "definition": "Price-to-free-cash-flow ratio. It compares equity value with cash flow available to shareholders. Different definitions of free cash flow can produce different ratios."
+    },
+    {
+      "id": "cagr",
+      "term": "CAGR",
+      "definition": "Compound annual growth rate: the constant annual rate that would turn an initial value into a future value over the stated period. The price-return table excludes dividends, fees, taxes and currency changes."
+    },
+    {
+      "id": "dcf",
+      "term": "DCF",
+      "definition": "Discounted cash flow: a valuation that forecasts future cash flows and converts them into their value today using a discount rate."
+    },
+    {
+      "id": "wacc",
+      "term": "WACC",
+      "definition": "Weighted average cost of capital: the combined required return of the company's debt and equity investors. It is used to discount cash flows available to both groups."
+    },
+    {
+      "id": "roic",
+      "term": "ROIC",
+      "definition": "Return on invested capital: operating profit after tax relative to the capital invested in the business. It helps estimate how much reinvestment is needed to support growth."
+    },
+    {
+      "id": "cfo",
+      "term": "Operating cash flow (CFO)",
+      "definition": "Cash generated by the company's operating activities, before capital expenditure. It is not the same as free cash flow."
+    },
+    {
+      "id": "fcf",
+      "term": "Free cash flow (FCF)",
+      "definition": "A common definition is operating cash flow minus capital expenditure. A company may report an adjusted figure using additional deductions or credits. This is not automatically cash available to shareholders."
+    },
+    {
+      "id": "fcff",
+      "term": "FCFF",
+      "definition": "Free cash flow to the firm: operating cash flow available to debt and equity investors after tax and business reinvestment, before financing payments."
+    },
+    {
+      "id": "capex",
+      "term": "Capital expenditure (capex)",
+      "definition": "Spending on long-lived business assets, such as factories and equipment."
+    },
+    {
+      "id": "ebit",
+      "term": "Operating profit (EBIT)",
+      "definition": "Earnings before interest and tax. Operating profit may be reported by the company or estimated in the model."
+    },
+    {
+      "id": "nopat",
+      "term": "NOPAT",
+      "definition": "Net operating profit after tax: operating profit after the tax assumed in the model, before financing costs."
+    },
+    {
+      "id": "da",
+      "term": "Depreciation and amortisation (D&A)",
+      "definition": "Accounting charges that allocate earlier investment costs over time. They reduce reported profit but are not cash payments in the current period."
+    },
+    {
+      "id": "nwc",
+      "term": "Working capital",
+      "definition": "Cash tied up in day-to-day operations, such as inventory and customer receivables, less relevant operating liabilities. An increase uses cash; a decrease releases cash."
+    },
+    {
+      "id": "terminal_value",
+      "term": "Terminal value",
+      "definition": "The estimated value of cash flows after the explicit forecast period. It depends on assumptions about lasting profitability, growth, investment and risk."
+    },
+    {
+      "id": "equity_bridge",
+      "term": "From business value to shareholder value",
+      "definition": "Start with the operating business value, add eligible cash and other assets, then subtract debt and other amounts owed ahead of common shareholders. Divide by the economic share count to obtain value per share."
+    },
+    {
+      "id": "normalised_margin",
+      "term": "Normalised operating margin",
+      "definition": "An assumed profit margin intended to represent sustainable conditions across a business cycle, rather than unusually strong or weak conditions in one year."
+    },
+    {
+      "id": "stub_period",
+      "term": "Partial first year",
+      "definition": "The part of the first forecast year remaining after the valuation date. The model explains how it excludes cash flow from the elapsed part of that year."
+    },
+    {
+      "id": "sotp",
+      "term": "Sum of the parts (SOTP)",
+      "definition": "Value different business units separately, then combine their values and make the necessary group-level adjustments."
+    }
+  ],
+  "labels": {
+    "quality": {
+      "complete": "Research requirements met",
+      "partial": "Further evidence needed",
+      "blocked": "Valuation cannot be relied on yet"
+    },
+    "origins": {
+      "reported": "Company-reported figure",
+      "published_estimate": "Published analyst forecast",
+      "management_guidance": "Company guidance",
+      "model_forecast": "Calculated forecast",
+      "analyst_assumption": "Model assumption",
+      "user_input": "User input",
+      "user_override": "User what-if change",
+      "derived": "Calculated value",
+      "synthetic_fixture": "Fictional example"
+    },
+    "cash_claim_bridge": "From business value to shareholder value",
+    "annual_price_return": "Annualised price return (CAGR)",
+    "frozen_regular_close": "Share price at the quote date",
+    "accounting_bases": {
+      "GAAP": "Reported accounting basis",
+      "adjusted": "Adjusted earnings",
+      "adjusted_model": "Adjusted model earnings",
+      "consolidated": "Company total",
+      "CFO_less_gross_capex": "Operating cash flow less gross capital expenditure",
+      "issuer_adjusted_FCF": "Company-adjusted free cash flow",
+      "issuer_adjusted_FCF_reconciliation": "Reconciliation to company-adjusted free cash flow",
+      "NOPAT": "Operating profit after tax",
+      "not_applicable": "Not applicable",
+      "price_return_excluding_distributions": "Price return excluding dividends and other distributions",
+      "unverified_forward_basis": "Forward accounting basis unconfirmed"
+    }
+  },
+  "annual_valuation": {
+    "group_by": "scenario",
+    "scenario_order": [
+      "bear",
+      "base",
+      "bull"
+    ],
+    "within_group_order": "fiscal_year_ascending",
+    "columns": [
+      "Fiscal year",
+      "EPS",
+      "P/E",
+      "Possible future price",
+      "Entry price for each investor return target",
+      "Annualised price return",
+      "Source or calculation reference"
+    ],
+    "rates_source_binding": "config.json#/input_bindings/investor_return_targets",
+    "periods_source_binding": "config.json#/input_bindings/valuation_periods"
+  },
+  "dcf_explanation": {
+    "required": true,
+    "reconciliation_steps": [
+      "Present value of explicit-period cash flows",
+      "Present value of cash flows after the explicit forecast",
+      "Operating business value",
+      "Cash and other eligible additions",
+      "Debt and other senior deductions",
+      "Operating cash reserve where assumed",
+      "Common equity value",
+      "Assumed economic shares",
+      "Value per share"
+    ],
+    "formula_details": [
+      "WACC funding-cost components or explicit assumption rationale",
+      "ROIC definition, historical benchmark and chosen sustainable level",
+      "Reinvestment rate = growth / ROIC",
+      "Terminal cash flow = next after-tax operating profit x (1 - growth / ROIC)",
+      "Terminal value = terminal cash flow / (WACC - growth)",
+      "Terminal share = terminal present value / operating business value"
+    ],
+    "investor_hurdle_rates_are_not_wacc": true,
+    "terminal_share_is_not_a_probability": true
+  },
+  "number_provenance": {
+    "every_financial_number_has_point_id": true,
+    "sourced_value_required": [
+      "provider",
+      "document_title",
+      "url",
+      "financial_period",
+      "accounting_basis",
+      "source_date_or_note"
+    ],
+    "calculated_value_required": [
+      "formula_id",
+      "formula",
+      "ordered_input_ids",
+      "ordered_input_values",
+      "numeric_substitution",
+      "result",
+      "unit",
+      "assumption_rationale"
+    ],
+    "source_and_calculation_links": "inline_and_appendix",
+    "show_model_transition_per_year": true,
+    "assumptions_are_not_external_quotes": true,
+    "missing_values_display": "Unavailable - reason required",
+    "round_only_for_display": true
+  },
+  "cash_flow": {
+    "separate_tables": [
+      "historical_company_cash_flow",
+      "forward_operating_cash_flow_model"
+    ],
+    "historical_labels": [
+      "Operating cash flow",
+      "Gross capital expenditure",
+      "Operating cash flow less gross capex",
+      "Company-adjusted free cash flow"
+    ],
+    "forward_labels": [
+      "Revenue",
+      "Operating margin",
+      "Operating profit",
+      "Operating tax",
+      "D&A",
+      "Gross capex",
+      "Change in working capital",
+      "FCFF"
+    ],
+    "do_not_call_fcff_shareholder_fcf": true,
+    "show_unavailable_periods_with_reason": true
+  },
+  "writing": {
+    "audience": "Reader with intermediate finance knowledge",
+    "language": "Plain English",
+    "one_main_idea_per_sentence": true,
+    "expand_or_define_terms_before_use": true,
+    "max_sentence_words_review_threshold": 28,
+    "grammar_review_required": true,
+    "grammar_review_checks": [
+      "Complete sentences with a clear subject and verb.",
+      "Consistent tense, punctuation and singular/plural agreement.",
+      "Explain why an assumption changes the valuation.",
+      "Replace unexplained jargon with a familiar phrase or a linked definition.",
+      "Review any sentence above the configured length threshold; do not alter a quotation to meet it."
+    ],
+    "prohibited_main_phrases": [
+      "screen-grade",
+      "screen grade",
+      "SCREEN-GRADE TEST",
+      "restored locally",
+      "original binary files",
+      "archived report snapshot",
+      "claim bridge"
+    ],
+    "internal_method_ids_in_visible_text": false
+  },
+  "navigation": {
+    "contents": true,
+    "stable_section_table_row_cell_and_point_anchors": true,
+    "HTML_exact_clicked_origin_return": true,
+    "HTML_open_collapsed_appendix_on_link": true,
+    "PDF_clickable_contents": true,
+    "PDF_outline_bookmarks": true,
+    "PDF_return_to_source_tables": true,
+    "source_links": true
+  },
+  "interactive_exports": {
+    "source_facts_immutable": true,
+    "baseline_and_edit_history_retained": true,
+    "invalid_dependencies_unavailable": true,
+    "saved_HTML_reopens_same_revision": true,
+    "PDF_is_static_snapshot": true,
+    "editor_preview_downloads_not_guaranteed": true,
+    "in_page_copy_export_fallback": true
+  },
+  "quality": {
+    "count_attempted_usable_and_independent_separately": true,
+    "quality_before_provider_count": true,
+    "visible_source_shortfalls": true,
+    "human_financial_grammar_and_visual_review": true,
+    "coverage_source_binding": "config.json#/input_bindings/forecast_coverage"
+  },
+  "summary_metrics_file": "summary_metrics.json"
+}

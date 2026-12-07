@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://informationhub.local/contracts/v4/record.schema.json",
+  "title": "Saved hub item",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "revision", "source", "summary", "suggested_tags", "reviewed_tags", "weight", "weight_reason", "attachments"],
+  "properties": {
+    "schema_version": {"const": "4.0"},
+    "id": {"$ref": "review.schema.json#/properties/id"},
+    "revision": {"type": "integer", "minimum": 1},
+    "source": {"$ref": "capture.schema.json#/$defs/source"},
+    "summary": {"$ref": "capture.schema.json#/$defs/nonblank"},
+    "suggested_tags": {"$ref": "subject_path.schema.json", "format": "normalized-tag-groups"},
+    "reviewed_tags": {"anyOf": [{"type": "null"}, {"$ref": "subject_path.schema.json", "format": "normalized-tag-groups"}]},
+    "weight": {"$ref": "review.schema.json#/properties/weight"},
+    "weight_reason": {"$ref": "capture.schema.json#/$defs/nullableText"},
+    "attachments": {"type": "array", "items": {"$ref": "#/$defs/attachment"}}
+  },
+  "if": {"properties": {"weight": {"type": "null"}}},
+  "then": {"properties": {"weight_reason": {"type": "null"}}},
+  "$defs": {
+    "attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "url", "blob_path", "sha256", "status", "note"],
+      "properties": {
+        "name": {"$ref": "capture.schema.json#/$defs/nonblank"},
+        "kind": {"$ref": "capture.schema.json#/$defs/attachment/properties/kind"},
+        "url": {"$ref": "capture.schema.json#/$defs/nullableUrl"},
+        "blob_path": {"type": ["string", "null"], "pattern": "^blobs/[0-9a-f]{64}$"},
+        "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "status": {"enum": ["available", "unavailable"]},
+        "note": {"$ref": "capture.schema.json#/$defs/nullableText"}
+      },
+      "if": {"properties": {"status": {"const": "available"}}},
+      "then": {"properties": {"blob_path": {"type": "string"}, "sha256": {"type": "string"}}},
+      "else": {"properties": {"blob_path": {"type": "null"}, "sha256": {"type": "null"}, "note": {"$ref": "capture.schema.json#/$defs/nonblank"}}}
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Daily API acquisition cache for authorized local provider checks. The template is relative to WORKSPACE_VALUATION_ROOT (workspace default: data/valuation). This is separate from long-lived original earnings documents and summaries.",
+  "date_timezone": "Europe/London",
+  "default_cache_root_template": "StockValution/{ticker}/provider_data",
+  "request_identity": ["provider", "endpoint", "symbol", "normalized_nonsecret_parameters", "credential_fingerprint", "local_calendar_date"],
+  "credentials": {"store_actual_keys": false, "fingerprint": "SHA-256 of provider plus key, used only to distinguish changed credentials", "redact_from_response_bodies_and_errors": true},
+  "same_day_policy": {
+    "reuse_success": true,
+    "reuse_provider_error": true,
+    "reuse_transport_error": true,
+    "verify_saved_response_hash": true,
+    "do_not_repeat_cached_request": true,
+    "invalid_or_missing_cached_file": "Fail the request with a cache integrity issue; do not silently refetch a request already recorded today.",
+    "next_day": "Create a new dated request when explicitly invoked; retain older evidence."
+  },
+  "storage": {"response_format": "redacted provider JSON, or redacted text if not JSON", "request_metadata": "Parameters without key, UTC retrieval time, London cache date, HTTP/provider result, response hash and relative path", "run_manifest": "One UTC timestamped manifest per invocation; cache hits reference the original saved response."},
+  "concurrency": "Use an exclusive per-request lock and an atomic cache-index replacement.",
+  "financial_validity": "A cache hit or HTTP 200 does not prove complete five-year forecasts; source coverage and entitlement are assessed separately."
+}

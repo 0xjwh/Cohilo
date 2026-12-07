@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/config/browser_access/1.0.0",
+  "title": "Chrome forecast inspection policy",
+  "description": "Strict repository workflow scope. This JSON does not change browser extension permissions or create an operating-system access boundary.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "const": "./browser_access.schema.json"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "enforcement_scope": {
+      "const": "repository_agent_workflow"
+    },
+    "browser_family": {
+      "const": "chrome"
+    },
+    "allowed_action": {
+      "const": "inspect_visible_forecast_pages"
+    },
+    "default_action": {
+      "const": "deny"
+    },
+    "allow_all_sites": {
+      "const": false
+    },
+    "unlisted_origin_action": {
+      "const": "require_user_approval_before_inspection"
+    },
+    "unlisted_path_action": {
+      "const": "require_user_approval_before_inspection"
+    },
+    "redirect_policy": {
+      "const": "stop_before_inspecting_unlisted_destination"
+    },
+    "sign_in": {
+      "const": "user_managed"
+    },
+    "website_changes": {
+      "const": "require_explicit_user_approval"
+    },
+    "extension_permissions": {
+      "const": "managed_separately_in_ChatGPT_Settings_Computer_Use"
+    },
+    "allowed_websites": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          {
+            "const": {
+              "provider_id": "stock_analysis",
+              "name": "Stock Analysis",
+              "origin": "https://stockanalysis.com",
+              "forecast_url_template": "https://stockanalysis.com/stocks/{ticker_lower}/forecast/"
+            }
+          },
+          {
+            "const": {
+              "provider_id": "fintel",
+              "name": "Fintel",
+              "origin": "https://fintel.io",
+              "forecast_url_template": "https://fintel.io/sfo/us/{ticker_lower}"
+            }
+          },
+          {
+            "const": {
+              "provider_id": "chartmill",
+              "name": "ChartMill",
+              "origin": "https://www.chartmill.com",
+              "forecast_url_template": "https://www.chartmill.com/stock/quote/{ticker}/estimates"
+            }
+          },
+          {
+            "const": {
+              "provider_id": "business_quant",
+              "name": "Business Quant",
+              "origin": "https://businessquant.com",
+              "forecast_url_template": "https://businessquant.com/stocks/{ticker_lower}/estimates/"
+            }
+          }
+        ]
+      },
+      "description": "The user-approved provider origins and ticker forecast-page templates. A future approved addition updates this schema and the policy together."
+    },
+    "browser_history": {
+      "const": "disallowed"
+    },
+    "unrelated_tabs": {
+      "const": "do_not_enumerate_or_inspect"
+    },
+    "tab_selection": {
+      "const": "new_approved_forecast_tab_unless_user_identifies_an_existing_tab"
+    }
+  },
+  "required": [
+    "$schema",
+    "schema_version",
+    "description",
+    "enforcement_scope",
+    "browser_family",
+    "allowed_action",
+    "default_action",
+    "allow_all_sites",
+    "unlisted_origin_action",
+    "unlisted_path_action",
+    "redirect_policy",
+    "sign_in",
+    "website_changes",
+    "extension_permissions",
+    "allowed_websites",
+    "browser_history",
+    "unrelated_tabs",
+    "tab_selection"
+  ]
+}

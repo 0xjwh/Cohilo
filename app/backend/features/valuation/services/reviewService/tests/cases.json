@@ -1,0 +1,377 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reviewService",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": []
+    },
+    {
+      "id": "valid_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": []
+    },
+    {
+      "id": "unknown_input_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "wrong_service",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "otherService"
+        }
+      ]
+    },
+    {
+      "id": "invalid_status",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "success"
+        }
+      ]
+    },
+    {
+      "id": "review_state_is_enumerated",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/checks/0/status",
+          "value": "probably"
+        }
+      ]
+    },
+    {
+      "id": "accept_complete_readiness_fixture",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json"
+    },
+    {
+      "id": "accept_failed_readiness_diagnostic",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/readiness_failed.json"
+    },
+    {
+      "id": "reject_pass_with_missing_annual",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_reports/0/status",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "id": "reject_pass_with_missing_quarter",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/quarterly_reports/7/status",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "id": "reject_pass_with_missing_eps_fifth_year",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/4/eps/status",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "id": "reject_model_forecast_as_published",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/4/eps/origin",
+          "value": "model_forecast"
+        }
+      ]
+    },
+    {
+      "id": "reject_incompatible_forecast_basis",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/compatible",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "reject_published_without_timestamp",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/published_at",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "reject_passed_gate_with_missing_reason",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/missing_requirements",
+          "value": [
+            "missing FY2031 EPS"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reject_only_four_published_forecast_years",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/data/readiness_gate/forecast_years/4"
+        }
+      ]
+    },
+    {
+      "id": "reject_failed_gate_approved_release",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_failed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/release_status",
+          "value": "approved"
+        }
+      ]
+    },
+    {
+      "id": "reject_duplicate_forward_period",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/4/period_id",
+          "value": "FY2027"
+        }
+      ]
+    },
+    {
+      "id": "reject_future_publication",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/published_at",
+          "value": "2026-11-02T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "reject_missing_actual_baseline",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/1/eps/status",
+          "value": "missing"
+        }
+      ]
+    },
+    {
+      "id": "reject_adjusted_EPS_actual_baseline",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/1/eps/basis",
+          "value": "adjusted"
+        }
+      ]
+    },
+    {
+      "id": "reject_mixed_forward_EPS_bases",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/4/eps/basis",
+          "value": "GAAP diluted"
+        }
+      ]
+    },
+    {
+      "id": "accept_current_observed_forecast_without_publication",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/published_at",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/timing_basis",
+          "value": "observed_at"
+        }
+      ]
+    },
+    {
+      "id": "reject_observation_after_historical_cutoff",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/published_at",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/timing_basis",
+          "value": "observed_at"
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/observed_at",
+          "value": "2026-11-02T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": "reject_missing_selected_observation_time",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/published_at",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/timing_basis",
+          "value": "observed_at"
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/forecast_years/0/eps/observed_at",
+          "value": null
+        }
+      ]
+    },
+    {
+      "id": "accept_current_observed_actual_without_publication",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/0/eps/published_at",
+          "value": null
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/0/eps/timing_basis",
+          "value": "observed_at"
+        }
+      ]
+    },
+    {
+      "id": "accept_us_gaap_issuer_baseline_labels",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "fixtures/readiness_passed.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/0/revenue/basis",
+          "value": "US GAAP"
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/0/eps/basis",
+          "value": "US GAAP diluted"
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/1/revenue/basis",
+          "value": "US GAAP"
+        },
+        {
+          "op": "replace",
+          "path": "/data/readiness_gate/annual_actuals/1/eps/basis",
+          "value": "US GAAP diluted"
+        }
+      ]
+    }
+  ]
+}

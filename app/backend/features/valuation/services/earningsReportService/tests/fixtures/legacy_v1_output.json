@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0.0",
+  "service": "earningsReportService",
+  "run_id": "fictional_cached_document_fixture",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "security_id": "fixture-security",
+    "periods": [
+      {
+        "id": "fixture-FY2026",
+        "kind": "fiscal_year",
+        "label": "FY2026 (fictional fixture)",
+        "end_date": "2026-08-31",
+        "fiscal_year": 2026
+      }
+    ],
+    "points": [],
+    "reports": [
+      {
+        "report_identity": {
+          "issuer_id": "fixture-company",
+          "document_type": "annual_report",
+          "primary_period_id": "fixture-FY2026",
+          "official_document_id": "fixture-document"
+        },
+        "document": {
+          "id": "fixture-document",
+          "document_type": "annual_report",
+          "title": "Fictional annual report - cache contract fixture",
+          "url": "https://example.invalid/fictional-annual-report.pdf",
+          "published_at": "2026-10-01T00:00:00Z",
+          "period_id": "fixture-FY2026",
+          "source_id": "fixture-source",
+          "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "content_path": "fictional/original.pdf",
+          "summary_artifact_id": "fixture-summary",
+          "summary_instruction_version": "1.0.0",
+          "summary_schema_version": "1.0.0",
+          "retrieval_status": "unchanged",
+          "summary_status": "reused",
+          "cache": {
+            "source_content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "summary_instruction_version": "1.0.0",
+            "summary_schema_version": "1.0.0",
+            "summary_artifact_id": "fixture-summary",
+            "summary_created_at": "2026-10-02T00:00:00Z",
+            "decision": "reuse",
+            "reason": "Fictional fixture: source bytes and summary versions are unchanged."
+          }
+        },
+        "covered_period_ids": [
+          "fixture-FY2026"
+        ],
+        "processing": {
+          "content_changed": false,
+          "document_action": "reuse",
+          "summary_action": "reuse",
+          "reason": "Fictional fixture: unchanged content and versions reuse both saved artifacts without archiving.",
+          "new_document_validated": false,
+          "original_artifact_id": "fixture-original",
+          "summary_artifact_id": "fixture-summary",
+          "previous_original_archive_artifact_id": null,
+          "previous_summary_archive_artifact_id": null
+        },
+        "summary": {
+          "overview": {
+            "text": "Fictional cache fixture: this previously saved summary is reused without producing financial facts.",
+            "source_ids": [
+              "fixture-source"
+            ],
+            "point_ids": [],
+            "claim_type": "limitation"
+          },
+          "revenue_and_segments": [],
+          "margins": [],
+          "cash_flow_and_capex": [],
+          "cash_and_debt": [],
+          "shares_sbc_and_dilution": [],
+          "management_guidance": [],
+          "one_off_items": [],
+          "risks": [],
+          "valuation_implications": [],
+          "financial_point_ids": [],
+          "unavailable_topics": [
+            {
+              "topic": "revenue_and_segments",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "margins",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "cash_flow_and_capex",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "cash_and_debt",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "shares_sbc_and_dilution",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "management_guidance",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "one_off_items",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "risks",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            },
+            {
+              "topic": "valuation_implications",
+              "reason": "The fixture tests cache behavior and deliberately contains no company financial evidence."
+            }
+          ]
+        },
+        "unavailable_reason": null
+      }
+    ],
+    "coverage": {
+      "requested_completed_years": 5,
+      "completed_fiscal_year_ids": [
+        "fixture-FY2026"
+      ],
+      "newer_fiscal_quarter_ids": [],
+      "complete": false,
+      "reason": "Fictional fixture demonstrates cache reuse only; financial topic coverage is intentionally absent."
+    },
+    "missing_fields": [
+      {
+        "field": "reports/0/summary/financial_point_ids",
+        "reason": "Fictional cache test does not contain financial facts."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "fixture-source",
+      "provider": "Fictional fixture provider",
+      "title": "Fictional annual report",
+      "url": "https://example.invalid/fictional-annual-report.pdf",
+      "published_at": "2026-10-01T00:00:00Z",
+      "accessed_at": "2026-11-01T00:00:00Z",
+      "locator": "Not an actual document; schema fixture only.",
+      "source_type": "filing"
+    }
+  ],
+  "issues": [
+    {
+      "code": "FICTIONAL_FIXTURE",
+      "severity": "info",
+      "stage": "earningsReportService",
+      "message": "This fixture tests cache invariants. No document was downloaded and no report was summarized."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "fixture-original",
+      "kind": "original_document",
+      "path": "fictional/original.pdf",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "description": "Fictional path for testing only; no actual file is asserted."
+    },
+    {
+      "id": "fixture-summary",
+      "kind": "report_summary_json",
+      "path": "fictional/summary.json",
+      "content_hash": null,
+      "description": "Fictional path for testing only; no actual file is asserted."
+    }
+  ]
+}

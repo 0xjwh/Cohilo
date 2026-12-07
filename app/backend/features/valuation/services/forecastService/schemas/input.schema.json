@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/forecastService/1.1.0/input.schema.json",
+  "title": "forecastService input",
+  "description": "Defaults are owned by config.json. File references are resolved relative to the submitted input JSON.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "forecastService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "company_metadata": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "service": {
+                  "const": "companyMetaService"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "company_metadata"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forecast_years": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "eps",
+              "revenue",
+              "net_income",
+              "ebit",
+              "ebitda",
+              "operating_cash_flow",
+              "capex",
+              "fcf"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "provider_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "perform_account_assessment": {
+          "type": "boolean"
+        },
+        "prefer_api": {
+          "type": "boolean"
+        },
+        "provider_profile_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional secret-free provider profile path, relative to this submitted input JSON. The caller must provide or explicitly authorize this profile; it is not automatically loaded."
+        },
+        "credential_file_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-authorized local environment file path, relative to this submitted input JSON. Read named secrets only during an explicitly requested refresh; never emit their values."
+        },
+        "authorized_credential_env_names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "description": "Environment-variable names explicitly authorized by the user for this refresh. Configuration presence alone is not authorization to read secret values."
+        },
+        "api_cache_policy_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit daily cache policy. Same-day validated saved success OR provider error is reused; absent/corrupt saved responses are not valid hits."
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

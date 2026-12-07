@@ -1,0 +1,428 @@
+{
+  "$schema": "./providers.schema.json",
+  "schema_version": "1.1.0",
+  "description": "Only enabled providers participate in a requested run. Each entry lists its access method, account type and credential variable names. A null means that credential does not apply. Optional website accounts can be left blank.",
+  "subscription_budget": {
+    "currency": "USD",
+    "current_spend_authorized": 0,
+    "annual_target": 200,
+    "annual_ceiling": 300,
+    "aggregation": "all subscriptions combined",
+    "allow_paid_trials_or_upgrades": false
+  },
+  "credentials": {
+    "environment_file": ".env.local",
+    "file_autoload": false,
+    "requires_explicit_user_refresh_authorization": true,
+    "never_echo_secret_values": true,
+    "variable_names_only": true,
+    "website_sign_in": "user_managed_in_browser",
+    "website_environment_file": ".env.local"
+  },
+  "selection": {
+    "prefer_api": true,
+    "allow_unselected_providers": false,
+    "allow_legacy_web_fallback": false,
+    "missing_credential_action": "record_not_configured_not_attempted",
+    "missing_website_login_action": "try_signed_out_with_configured_access_method",
+    "unavailable_selected_api_action": "record_reason_and_continue_other_selected_sources",
+    "zero_usable_source_action": "return_failed_or_partial_with_reasons_no_silent_saved_data_substitution",
+    "historical_report_policy": "preserve_original_sources_and_dates_until_a_new_requested_run",
+    "website_review": "Check every selected public_website and manual_website forecast page during requested research. Start signed out with the web reader, then try an available ordinary browser if the reader fails or leaves the table incomplete. Preserve visible figures and actual access outcomes. A saved compatible current observation may be reused with its original method and time disclosed. Website terms and reuse limits are evidence to assess, rather than proof that a page cannot be opened.",
+    "required_access_channels": [
+      "api",
+      "website"
+    ],
+    "website_check_policy": {
+      "required_for_selected_website_routes": true,
+      "scope": "one_off_public_forecast_review",
+      "method_order": [
+        "web_reader",
+        "browser"
+      ],
+      "try_browser_when_reader_fails_or_table_is_incomplete": true,
+      "api_result_can_skip_website": false,
+      "empty_optional_login_can_skip_website": false,
+      "record_method_url_time_and_outcome": true,
+      "bypass_access_controls": false,
+      "user_browser_connection": "explicitly_connected_only"
+    },
+    "browser_access_policy_path": "config/browser_access.json"
+  },
+  "providers": [
+    {
+      "id": "equibles",
+      "name": "Equibles",
+      "enabled": true,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "EQUIBLES_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://equibles.com/auth/login",
+      "forecast_url": "https://equibles.com/analyst-estimates-api",
+      "access_note": "Free personal key. After sign-in, copy the dashboard key to EQUIBLES_API_KEY. The free plan advertises 100 requests a day. Check both metrics, fiscal years, EPS definition and contributor counts on the requested ticker.",
+      "licensed_sample": null
+    },
+    {
+      "id": "fmp",
+      "name": "Financial Modeling Prep",
+      "enabled": true,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "FMP_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService",
+        "marketDataService"
+      ],
+      "access_note": "Use a free personal API key. The prior free MU check was restricted. A vendor-authorized sample can also be checked offline.",
+      "setup_url": "https://site.financialmodelingprep.com/register",
+      "forecast_url": "https://site.financialmodelingprep.com/developer/docs/stable/financial-estimates",
+      "licensed_sample": null
+    },
+    {
+      "id": "alphavantage",
+      "name": "Alpha Vantage",
+      "enabled": true,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "ALPHAVANTAGE_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService",
+        "marketDataService"
+      ],
+      "access_note": "Use a free personal API key. The prior MU response covered two annual periods.",
+      "setup_url": "https://www.alphavantage.co/support/#api-key",
+      "forecast_url": "https://www.alphavantage.co/documentation/#earnings-estimates"
+    },
+    {
+      "id": "stock_analysis",
+      "name": "Stock Analysis",
+      "enabled": true,
+      "access_method": "public_website",
+      "account_type": "no_account_needed",
+      "credential_env": null,
+      "username_env": "STOCK_ANALYSIS_USERNAME",
+      "password_env": "STOCK_ANALYSIS_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://stockanalysis.com",
+      "forecast_url": "https://stockanalysis.com/stocks/{ticker_lower}/forecast/",
+      "access_note": "Check the public forecast page signed out during each requested forecast run. Record visible annual rows, locked years and actual access outcomes. Optional account fields can remain blank."
+    },
+    {
+      "id": "fintel",
+      "name": "Fintel",
+      "enabled": true,
+      "access_method": "manual_website",
+      "account_type": "no_account_needed",
+      "credential_env": null,
+      "username_env": "FINTEL_USERNAME",
+      "password_env": "FINTEL_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://fintel.io",
+      "forecast_url": "https://fintel.io/sfo/us/{ticker_lower}",
+      "access_note": "Check the public US forecast table while signed out during requested research. Leave both optional login fields blank. Use the web reader and an ordinary browser fallback, recording each outcome. Preserve ambiguous fiscal dates and EPS bases for review. A licensed API or vendor export keeps its applicable access conditions.",
+      "licensed_sample": null
+    },
+    {
+      "id": "chartmill",
+      "name": "ChartMill",
+      "enabled": true,
+      "access_method": "manual_website",
+      "account_type": "optional_login",
+      "credential_env": null,
+      "username_env": "CHARTMILL_USERNAME",
+      "password_env": "CHARTMILL_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://www.chartmill.com/subscription",
+      "forecast_url": "https://www.chartmill.com/stock/quote/{ticker}/estimates",
+      "access_note": "Check the signed-out forecast page during requested research, including when an API already supplied figures. Try an ordinary browser when the reader is blocked or incomplete. Record actual visible, locked, login-required or security-blocked cells by fiscal year. User browser access uses an explicitly connected supported session.",
+      "licensed_sample": null
+    },
+    {
+      "id": "business_quant",
+      "name": "Business Quant",
+      "enabled": true,
+      "access_method": "manual_website",
+      "account_type": "optional_login",
+      "credential_env": null,
+      "username_env": "BUSINESS_QUANT_USERNAME",
+      "password_env": "BUSINESS_QUANT_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://businessquant.com/login",
+      "forecast_url": "https://businessquant.com/stocks/{ticker_lower}/estimates/",
+      "access_note": "Check the requested company\u2019s public forecast page during requested research. The public website is assessed separately from the free connector, which supplies Apple demonstration estimates for other ticker requests. Record visible annual figures and empty later years. Licensed exports and API entitlements keep their own requirements.",
+      "licensed_sample": null
+    },
+    {
+      "id": "moomoo",
+      "name": "Moomoo OpenAPI",
+      "enabled": false,
+      "access_method": "api",
+      "account_type": "api_token",
+      "credential_env": "MOOMOO_ACCESS_TOKEN",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://open.moomoo.com/",
+      "forecast_url": "https://open.moomoo.com/api/quote/financials/quote-financials-estimate",
+      "access_note": "Optional. Confirm individual eligibility and free access to annual estimates. Supply an existing read-only quote:read OAuth token, set enabled to true and authorize the token by name for a forecast-only check. Market-data fees vary.",
+      "licensed_sample": null
+    },
+    {
+      "id": "finnhub",
+      "name": "Finnhub",
+      "enabled": false,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "FINNHUB_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService",
+        "marketDataService"
+      ],
+      "access_note": "Optional. Set enabled only for an explicitly requested free entitlement check or future licensed access. Five forward years are advertised on the paid US Estimate-2 tier.",
+      "setup_url": "https://finnhub.io/register",
+      "forecast_url": "https://finnhub.io/pricing-stock-estimates"
+    },
+    {
+      "id": "eodhd",
+      "name": "EODHD",
+      "enabled": false,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "EODHD_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService",
+        "marketDataService"
+      ],
+      "access_note": "Optional near-term cross-check. Confirm free entitlement, then set enabled to true to test. Calendar trends cover current and next fiscal year.",
+      "setup_url": "https://eodhd.com/register",
+      "forecast_url": "https://eodhd.com/financial-apis/calendar-upcoming-earnings-ipos-and-splits"
+    },
+    {
+      "id": "stocknear",
+      "name": "Stocknear",
+      "enabled": false,
+      "access_method": "provider_connector",
+      "account_type": "connector_sign_in",
+      "credential_env": null,
+      "username_env": "STOCKNEAR_USERNAME",
+      "password_env": "STOCKNEAR_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://stocknear.com/mcp",
+      "forecast_url": "https://stocknear.com/mcp",
+      "access_note": "Optional read-only provider connector. Sign in yourself through Stocknear\u2019s official connector if you later confirm an eligible plan; private model use and five annual MU values for each metric still need checking.",
+      "licensed_sample": null
+    },
+    {
+      "id": "yfinance",
+      "name": "Yahoo Finance",
+      "enabled": false,
+      "access_method": "manual_website",
+      "account_type": "no_account_needed",
+      "credential_env": null,
+      "username_env": "YAHOO_FINANCE_USERNAME",
+      "password_env": "YAHOO_FINANCE_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService",
+        "marketDataService"
+      ],
+      "access_note": "Optional public visual cross-check for the current and next fiscal year. The unofficial yfinance library is not connected.",
+      "setup_url": "https://finance.yahoo.com/",
+      "forecast_url": "https://finance.yahoo.com/quote/{ticker}/analysis/"
+    },
+    {
+      "id": "tenet",
+      "name": "Tenet Investing",
+      "enabled": false,
+      "access_method": "manual_website",
+      "account_type": "no_account_needed",
+      "credential_env": null,
+      "username_env": "TENET_USERNAME",
+      "password_env": "TENET_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://tenetinvesting.com/",
+      "forecast_url": "https://tenetinvesting.com/stock/{ticker}/analyst",
+      "access_note": "Optional public visual cross-check. The reviewed FY2031 table had a gap in EPS. Import only a vendor-permitted sample.",
+      "licensed_sample": null
+    },
+    {
+      "id": "marketscreener",
+      "name": "MarketScreener",
+      "enabled": false,
+      "access_method": "manual_website",
+      "account_type": "no_account_needed",
+      "credential_env": null,
+      "username_env": "MARKETSCREENER_USERNAME",
+      "password_env": "MARKETSCREENER_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://www.marketscreener.com/",
+      "forecast_url": "https://www.marketscreener.com/",
+      "access_note": "Optional public visual cross-check. Search the primary listing and inspect Finances. The prior public MU table stopped at FY2029.",
+      "licensed_sample": null
+    },
+    {
+      "id": "fiscal_ai",
+      "name": "Fiscal.ai Street Consensus",
+      "enabled": false,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "FISCAL_AI_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "forecastService"
+      ],
+      "access_note": "Optional coverage-test candidate. Use only the documented Street Consensus endpoint with an explicitly authorized key; selection does not establish plan entitlement or five published annual revenue/EPS periods. Fiscal.ai Agentic Consensus is a different model-based product and cannot satisfy the published-forecast gate.",
+      "setup_url": "https://fiscal.ai/pricing/",
+      "forecast_url": "https://docs.fiscal.ai/docs/api-reference#street-consensus"
+    },
+    {
+      "id": "visible_alpha",
+      "name": "S&P Global Visible Alpha",
+      "enabled": false,
+      "access_method": "licensed_export",
+      "account_type": "licensed_file",
+      "credential_env": null,
+      "username_env": null,
+      "password_env": null,
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "access_note": "Optional coverage-test candidate using a user-authorized licensed vendor export or sample. No API credential or undocumented live endpoint is assumed. Preserve dataset identity, periods, metric definitions and snapshot/observation timing; a sample or headline coverage statement does not prove the five-year horizon.",
+      "setup_url": "https://www.spglobal.com/marketintelligence/en/solutions/visible-alpha",
+      "licensed_sample": null
+    },
+    {
+      "id": "massive",
+      "name": "Massive",
+      "enabled": false,
+      "access_method": "api",
+      "account_type": "api_key",
+      "credential_env": "MASSIVE_API_KEY",
+      "username_env": null,
+      "password_env": null,
+      "credential_required": true,
+      "services": [
+        "marketDataService"
+      ],
+      "access_note": "A named variable or selected provider does not establish endpoint entitlement, available horizon, rate allowance or data-use rights.",
+      "setup_url": "https://massive.com/pricing"
+    },
+    {
+      "id": "tikr",
+      "name": "TIKR",
+      "enabled": false,
+      "access_method": "manual_website",
+      "account_type": "website_login",
+      "credential_env": null,
+      "username_env": "TIKR_USERNAME",
+      "password_env": "TIKR_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://app.tikr.com",
+      "forecast_url": "https://www.tikr.com/pricing",
+      "licensed_sample": null,
+      "access_note": "Personal terminal. Sign in yourself. The free tier shows one forecast year; Ultimate advertises five. A vendor-permitted export is required for offline model use."
+    },
+    {
+      "id": "koyfin",
+      "name": "Koyfin",
+      "enabled": false,
+      "access_method": "manual_website",
+      "account_type": "website_login",
+      "credential_env": null,
+      "username_env": "KOYFIN_USERNAME",
+      "password_env": "KOYFIN_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://app.koyfin.com",
+      "forecast_url": "https://www.koyfin.com/help/actuals-consensus/",
+      "licensed_sample": null,
+      "access_note": "Personal terminal; free tier shows one forward year. Capital IQ estimates are download-restricted. Use for visual review or obtain an expressly permitted file."
+    },
+    {
+      "id": "seeking_alpha",
+      "name": "Seeking Alpha",
+      "enabled": false,
+      "access_method": "manual_website",
+      "account_type": "optional_login",
+      "credential_env": null,
+      "username_env": "SEEKING_ALPHA_USERNAME",
+      "password_env": "SEEKING_ALPHA_PASSWORD",
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://seekingalpha.com",
+      "forecast_url": "https://seekingalpha.com/symbol/{ticker}/earnings/estimates",
+      "licensed_sample": null,
+      "access_note": "Personal website. Confirm coverage and request a permitted export before subscribing. Site terms restrict automated collection."
+    },
+    {
+      "id": "zacks",
+      "name": "Zacks Data",
+      "enabled": false,
+      "access_method": "licensed_export",
+      "account_type": "licensed_file",
+      "credential_env": null,
+      "username_env": null,
+      "password_env": null,
+      "credential_required": false,
+      "services": [
+        "forecastService"
+      ],
+      "setup_url": "https://zacksdata.com/datasets/consensus-data/",
+      "forecast_url": "https://zacksdata.com/datasets/consensus-data/",
+      "licensed_sample": null,
+      "access_note": "Ask Zacks which individual distributor offers annual revenue and EPS together. Confirm price, original vendor and private-use rights before considering paid access."
+    }
+  ]
+}

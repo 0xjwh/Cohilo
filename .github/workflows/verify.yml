@@ -1,0 +1,109 @@
+# GitHub Actions release-verification workflow; it validates a disposable installation, not the live VM.
+name: Verify workspace
+# Run for pushes, pull requests and an operator-triggered workflow dispatch.
+on: [push, pull_request, workflow_dispatch, workflow_call]
+# Limit the workflow token to permissions explicitly declared below.
+permissions:
+  # Allow reading repository files; no repository write permission is requested.
+  contents: read
+# Define the workflow jobs.
+jobs:
+  # Test the workstation automation on a disposable GitHub runner, never the physical Mac.
+  workstation-scripts:
+    # These checks mock macOS/UTM/package commands and therefore do not need an actual VM.
+    runs-on: ubuntu-latest
+    # A stuck test must not consume a runner indefinitely; normal execution takes seconds.
+    timeout-minutes: 10
+    steps:
+      # Pin the official v4 action's commit so a moving version tag cannot change this run.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4; verified 2026-12-06
+      # Use the project's Python version; these helper tests need only the standard library.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5; verified 2026-12-06
+        with:
+          python-version: '3.12'
+      - name: Check VM lifecycle, guest safety and source transfer
+        run: |
+          # Exercise ownership/deletion rules, physical-host refusal and private-file exclusions.
+          # UTM, Homebrew and release-service commands are mocked; no real VM is allocated.
+          python -m unittest app.backend.tests.test_macos_vm app.backend.tests.test_macos_guest_setup app.backend.tests.test_macos_gui_setup app.backend.tests.test_macos_pipeline app.backend.tests.test_app_deploy app.backend.tests.test_vm_update
+      - name: Parse workstation shell entry points
+        run: |
+          # -n checks shell syntax without downloading installers or running setup commands.
+          bash -n deploy/macos/prepare_utm.sh deploy/macos/guest_setup.sh deploy/macos/guest_verify.sh
+  # Run the complete application gate after the small workstation checks succeed.
+  release:
+    # This dependency prevents publishing a green release check with broken setup safety tests.
+    needs: workstation-scripts
+    # Use GitHub's current Ubuntu runner image.
+    runs-on: ubuntu-latest
+    # Start temporary services for this job.
+    services:
+      # Provide a disposable PostgreSQL server for integration-test databases.
+      postgres:
+        # Match the deployed PostgreSQL major version.
+        image: postgres:16-bookworm
+        # Environment variables consumed by the PostgreSQL image.
+        env:
+          # This intentionally public password belongs only to the disposable CI database, never a production database.
+          POSTGRES_PASSWORD: disposable-ci
+        # Expose the temporary service to commands on the runner.
+        ports:
+          # Map runner localhost port 5432 to the service PostgreSQL port.
+          - 5432:5432
+        # Wait for PostgreSQL availability; allow twelve five-second healthcheck attempts.
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 12
+    # Make test configuration available to all job steps.
+    env:
+      # The verifier connects here and creates/removes randomly named test databases using this disposable admin role.
+      WORKSPACE_TEST_DSN: postgresql://postgres:disposable-ci@localhost:5432/postgres
+    # Execute the following steps in order; a failure stops later ordinary steps.
+    steps:
+      # Check out repository source into the runner workspace.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4; verified 2026-12-06
+      # Install the Python interpreter used by the application and verifier.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5; verified 2026-12-06
+        # Configure that setup action.
+        with:
+          # Select Python 3.12.
+          python-version: '3.12'
+      # Install Node for frontend checks and builds.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4; verified 2026-12-06
+        # Configure the Node setup action.
+        with:
+          # Select Node major version 24.
+          node-version: '24'
+      # Prepare pinned Python and JavaScript dependencies and a browser for UI verification.
+      - name: Install release dependencies
+        # Run the following multiline shell script in the checked-out workspace.
+        run: |
+          # Install developer/test Python requirements under the production dependency constraints.
+          python -m pip install -c app/backend/requirements.lock -r app/backend/requirements-dev.txt
+          # Install the same pnpm version used by the Docker frontend stage.
+          npm install --global pnpm@11.25.0
+          # Run subsequent package commands from the frontend project directory.
+          cd app/frontend
+          # Install exact lockfile dependencies without updating the lockfile.
+          pnpm install --frozen-lockfile
+          # Install the Playwright-compatible Chromium browser and its Ubuntu system libraries.
+          pnpm exec playwright-core install --with-deps chromium
+      # Run the shared release checker: frontend checks, API/financial contracts and Python/browser tests.
+      - run: python deploy/verify.py
+      # Build and start the actual container package as an additional installation smoke test.
+      - name: Boot the packaged application
+        # The commands below use a fresh environment file and fresh project volumes on this CI runner.
+        run: |
+          # Select hosted authentication explicitly: the protected-route check below expects 401.
+          # The default local-development mode would legitimately allow the page without sign-in.
+          python deploy/create_env.py --require-login
+          # Build the image, start services in the background, and wait for healthchecks.
+          docker compose --env-file deploy.env up --build -d --wait
+          # Require the application readiness endpoint to return a successful HTTP status.
+          curl --fail --silent http://127.0.0.1:8790/health/ready
+          # Assert the protected Portfolio route responds 401; this expectation requires a login-enabled environment.
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8790/portfolio/)" = "401"
+      # Always clean up this job's disposable containers and data after installation was configured.
+      - name: Stop the disposable installation
+        # Run after earlier failure too, but only if the environment file exists.
+        if: always() && hashFiles('deploy.env') != ''
+        # Delete the temporary Compose stack AND its volumes; this cleanup is appropriate only for disposable CI data.
+        run: docker compose --env-file deploy.env down --volumes

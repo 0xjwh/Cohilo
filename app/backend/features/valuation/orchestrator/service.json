@@ -1,0 +1,22 @@
+{
+  "id": "orchestrator",
+  "version": "1.1.0",
+  "description": "Agent workflow that validates and coordinates independent service contracts. No business-service runtime is implemented.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [
+    "companyMetaService",
+    "marketDataService",
+    "earningsReportService",
+    "forecastService",
+    "normalizationService",
+    "assumptionService",
+    "valuationService",
+    "reportService",
+    "reviewService"
+  ],
+  "implementation_status": "agent_contract_only",
+  "workflow": "workflow.json"
+}

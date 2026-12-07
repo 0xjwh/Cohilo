@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reportService",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": []
+    },
+    {
+      "id": "valid_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": []
+    },
+    {
+      "id": "unknown_input_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "wrong_service",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "otherService"
+        }
+      ]
+    },
+    {
+      "id": "invalid_status",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "success"
+        }
+      ]
+    },
+    {
+      "id": "complete_requires_report",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "complete"
+        }
+      ]
+    },
+    {
+      "id": "valid_structured_view",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/partial_view_output.json",
+      "patch": []
+    },
+    {
+      "id": "view_rejects_untyped_cell",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/partial_view_output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/report_view/unrecognised",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_report_reuse_after_readiness_failure",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/data/reuse_decision",
+          "value": "reused"
+        }
+      ]
+    }
+  ]
+}

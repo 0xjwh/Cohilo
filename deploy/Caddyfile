@@ -1,0 +1,20 @@
+# Global Caddy options apply to every site below.
+{
+	# Do not open an additional HTTP listener just to redirect requests to HTTPS.
+	auto_https disable_redirects
+	# Do not try to install the internal CA into this container's trust store; clients trust the exported CA explicitly.
+	skip_install_trust
+	# Configure the HTTP server protocols.
+	servers {
+		# Use HTTP/1.1 and HTTP/2; omit HTTP/3/QUIC, which would need UDP forwarding.
+		protocols h1 h2
+	}
+}
+
+# Read the TLS hostname/IP from the container environment and listen on port 8443.
+https://{$WORKSPACE_TLS_HOST}:8443 {
+	# Issue certificates with Caddy's private CA. Each client must trust its exported root certificate.
+	tls internal
+	# Forward requests to the application over the private Docker network on port 8790.
+	reverse_proxy app:8790
+}

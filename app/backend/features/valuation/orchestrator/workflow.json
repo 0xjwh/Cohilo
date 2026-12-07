@@ -1,0 +1,473 @@
+{
+  "schema_version": "1.1.0",
+  "service": "orchestrator",
+  "description": "Declarative agent workflow. A stage receives a fresh service envelope, validates typed upstream artifact references and delegates all business work to its own service instructions. No pipeline runtime is included.",
+  "context_fields": [
+    "schema_version",
+    "run_id",
+    "as_of"
+  ],
+  "binding_rules": {
+    "from_request": "Read the JSON Pointer from the validated orchestrator input.",
+    "default_from_config": "When absent from the request, read the JSON Pointer from orchestrator/config.json.",
+    "from_stage": "Create an artifactReference to the validated output of that stage; do not inline-copy or normalize its financial data.",
+    "input_values": "Explicit nonfinancial control values, such as review mode.",
+    "omit_if_missing": "Do not add an optional input when its request value is absent or null.",
+    "service_field": "Set to the target stage service ID.",
+    "downstream_contract": "Read the target service manifest, instructions, input schema, output schema and configuration before invocation.",
+    "options_values": "Explicit nonfinancial service option values, such as review mode.",
+    "from_service_config": "Read the named service configuration at the specified JSON Pointer. This reuses the owner's policy value without duplicating it.",
+    "select": "For a stage value binding, copy this JSON Pointer from the validated output. This is field selection, not financial normalization.",
+    "default_from_stage": "When a requested value is absent, read the selected noncalculated metadata field from that validated stage output.",
+    "validation_fixtures": "Fictional saved stage outputs used only by static workflow contract checks. Never use these fixture values as research data.",
+    "path_rebase": "For caller-supplied profile/credential file paths, preserve the same authorized file when preparing a service input at a different location. This is reference rebasing, not a secret read or data refresh.",
+    "default_from_discovery": "If an explicit previous earnings reference is absent, use the validated prior_earnings_discovery result from the agent's effective context. This does not mutate the submitted request and is not background polling.",
+    "default_path_base": "When a configured file reference is project_root-relative, rebase it to the submitted service input location while preserving the same file. Never resolve it against a sibling service by assumption."
+  },
+  "stages": [
+    {
+      "id": "company_metadata",
+      "service": "companyMetaService",
+      "depends_on": [],
+      "input_bindings": {
+        "ticker": {
+          "from_request": "/inputs/ticker"
+        }
+      },
+      "options_bindings": {
+        "forecast_fiscal_years": {
+          "from_request": "/options/forecast_years",
+          "default_from_config": "/defaults/forecast_years"
+        }
+      }
+    },
+    {
+      "id": "market_data",
+      "service": "marketDataService",
+      "depends_on": [
+        "company_metadata"
+      ],
+      "parallel_group": "source_acquisition",
+      "input_bindings": {
+        "company_metadata": {
+          "from_stage": "company_metadata",
+          "type": "artifactReference"
+        }
+      },
+      "options_bindings": {
+        "provider_profile_path": {
+          "from_request": "/options/provider_profile_path",
+          "omit_if_missing": true,
+          "path_rebase": "preserve_authorized_reference_relative_to_submitted_service_input"
+        },
+        "credential_file_path": {
+          "from_request": "/options/credential_file_path",
+          "omit_if_missing": true,
+          "path_rebase": "preserve_authorized_reference_relative_to_submitted_service_input"
+        },
+        "authorized_credential_env_names": {
+          "from_request": "/options/authorized_credential_env_names",
+          "omit_if_missing": true,
+          "path_rebase": "not_applicable"
+        },
+        "api_cache_policy_path": {
+          "from_request": "/options/api_cache_policy_path",
+          "omit_if_missing": false,
+          "path_rebase": "preserve_authorized_reference_relative_to_submitted_service_input",
+          "default_from_config": "/api_cache_policy/project_policy_path",
+          "default_path_base": "project_root"
+        }
+      }
+    },
+    {
+      "id": "earnings_reports",
+      "service": "earningsReportService",
+      "depends_on": [
+        "company_metadata"
+      ],
+      "parallel_group": "source_acquisition",
+      "input_bindings": {
+        "company_metadata": {
+          "from_stage": "company_metadata",
+          "type": "artifactReference"
+        },
+        "previous_output": {
+          "from_request": "/inputs/previous_earnings_output",
+          "omit_if_missing": true,
+          "default_from_discovery": "previous_earnings_output"
+        }
+      },
+      "options_bindings": {
+        "history_years": {
+          "from_request": "/options/earnings_history_years",
+          "default_from_config": "/defaults/earnings_history_years"
+        },
+        "include_newer_quarters": {
+          "from_request": "/options/include_newer_quarters",
+          "default_from_config": "/defaults/include_newer_quarters"
+        },
+        "use_cached_documents": {
+          "from_request": "/options/reuse_cached_summaries",
+          "default_from_config": "/defaults/reuse_cached_summaries"
+        },
+        "quarters_count": {
+          "from_request": "/options/earnings_quarters_count",
+          "default_from_config": "/defaults/earnings_quarters_count"
+        }
+      }
+    },
+    {
+      "id": "forecasts",
+      "service": "forecastService",
+      "depends_on": [
+        "company_metadata"
+      ],
+      "parallel_group": "source_acquisition",
+      "input_bindings": {
+        "company_metadata": {
+          "from_stage": "company_metadata",
+          "type": "artifactReference"
+        }
+      },
+      "options_bindings": {
+        "forecast_years": {
+          "from_request": "/options/forecast_years",
+          "default_from_config": "/defaults/forecast_years"
+        },
+        "provider_profile_path": {
+          "from_request": "/options/provider_profile_path",
+          "omit_if_missing": true,
+          "path_rebase": "preserve_authorized_reference_relative_to_submitted_service_input"
+        },
+        "credential_file_path": {
+          "from_request": "/options/credential_file_path",
+          "omit_if_missing": true,
+          "path_rebase": "preserve_authorized_reference_relative_to_submitted_service_input"
+        },
+        "authorized_credential_env_names": {
+          "from_request": "/options/authorized_credential_env_names",
+          "omit_if_missing": true,
+          "path_rebase": "not_applicable"
+        },
+        "api_cache_policy_path": {
+          "from_request": "/options/api_cache_policy_path",
+          "omit_if_missing": false,
+          "path_rebase": "preserve_authorized_reference_relative_to_submitted_service_input",
+          "default_from_config": "/api_cache_policy/project_policy_path",
+          "default_path_base": "project_root"
+        }
+      }
+    },
+    {
+      "id": "data_readiness",
+      "service": "reviewService",
+      "depends_on": [
+        "company_metadata",
+        "earnings_reports",
+        "forecasts"
+      ],
+      "input_bindings": {
+        "target_artifacts": [
+          {
+            "from_stage": "company_metadata",
+            "type": "artifactReference"
+          },
+          {
+            "from_stage": "earnings_reports",
+            "type": "artifactReference"
+          },
+          {
+            "from_stage": "forecasts",
+            "type": "artifactReference"
+          }
+        ]
+      },
+      "options_values": {
+        "mode": "readiness"
+      },
+      "on_failure": "fail_run_skip_all_remaining_stages",
+      "pass_condition": "data.readiness_gate.status == passed and data.release_status == approved"
+    },
+    {
+      "id": "normalized_data",
+      "service": "normalizationService",
+      "depends_on": [
+        "company_metadata",
+        "market_data",
+        "earnings_reports",
+        "forecasts",
+        "data_readiness"
+      ],
+      "input_bindings": {
+        "company_metadata": {
+          "from_stage": "company_metadata",
+          "type": "artifactReference"
+        },
+        "market_data": {
+          "from_stage": "market_data",
+          "type": "artifactReference"
+        },
+        "earnings_reports": {
+          "from_stage": "earnings_reports",
+          "type": "artifactReference"
+        },
+        "forecasts": {
+          "from_stage": "forecasts",
+          "type": "artifactReference"
+        },
+        "readiness_review": {
+          "from_stage": "data_readiness",
+          "type": "artifactReference"
+        }
+      },
+      "options_bindings": {
+        "historical_years": {
+          "from_request": "/options/earnings_history_years",
+          "default_from_config": "/defaults/earnings_history_years"
+        },
+        "forecast_years": {
+          "from_request": "/options/forecast_years",
+          "default_from_config": "/defaults/forecast_years"
+        },
+        "run_mode": {
+          "from_request": "/options/run_mode",
+          "default_from_config": "/defaults/run_mode"
+        },
+        "target_currency": {
+          "from_request": "/options/target_currency",
+          "default_from_stage": "company_metadata",
+          "select": "/data/security/price_currency"
+        },
+        "incompatible_basis_policy": {
+          "from_service_config": {
+            "service": "normalizationService",
+            "pointer": "/defaults/incompatible_basis_policy"
+          }
+        },
+        "missing_input_policy": {
+          "from_service_config": {
+            "service": "normalizationService",
+            "pointer": "/defaults/missing_input_policy"
+          }
+        }
+      }
+    },
+    {
+      "id": "assumptions",
+      "service": "assumptionService",
+      "depends_on": [
+        "normalized_data"
+      ],
+      "input_bindings": {
+        "normalized_data": {
+          "from_stage": "normalized_data",
+          "type": "artifactReference"
+        },
+        "user_assumptions": {
+          "from_request": "/inputs/user_assumptions",
+          "omit_if_missing": true
+        }
+      },
+      "options_bindings": {
+        "forecast_years": {
+          "from_request": "/options/forecast_years",
+          "default_from_config": "/defaults/forecast_years"
+        },
+        "model_projections_allowed": {
+          "from_request": "/options/allow_model_forecasts",
+          "default_from_config": "/defaults/allow_model_forecasts"
+        },
+        "run_mode": {
+          "from_request": "/options/run_mode",
+          "default_from_config": "/defaults/run_mode"
+        },
+        "scenarios": {
+          "from_service_config": {
+            "service": "assumptionService",
+            "pointer": "/defaults/scenario_order"
+          }
+        },
+        "published_forecast_preference": {
+          "from_service_config": {
+            "service": "assumptionService",
+            "pointer": "/defaults/published_forecast_preference"
+          }
+        },
+        "investor_hurdle_rates": {
+          "from_service_config": {
+            "service": "assumptionService",
+            "pointer": "/defaults/investor_hurdle_rates"
+          }
+        },
+        "missing_input_policy": {
+          "from_service_config": {
+            "service": "assumptionService",
+            "pointer": "/defaults/missing_input_policy"
+          }
+        }
+      },
+      "requires_gate": {
+        "stage": "data_readiness",
+        "status": "passed",
+        "otherwise": "skip_fail_run"
+      }
+    },
+    {
+      "id": "valuation",
+      "service": "valuationService",
+      "depends_on": [
+        "normalized_data",
+        "assumptions"
+      ],
+      "input_bindings": {
+        "normalized_data": {
+          "from_stage": "normalized_data",
+          "type": "artifactReference"
+        },
+        "assumptions": {
+          "from_stage": "assumptions",
+          "type": "artifactReference"
+        }
+      },
+      "options_bindings": {
+        "run_mode": {
+          "from_request": "/options/run_mode",
+          "default_from_config": "/defaults/run_mode"
+        },
+        "methods_requested": {
+          "from_service_config": {
+            "service": "valuationService",
+            "pointer": "/defaults/methods_requested"
+          }
+        },
+        "investor_hurdle_rates": {
+          "from_service_config": {
+            "service": "assumptionService",
+            "pointer": "/defaults/investor_hurdle_rates"
+          }
+        },
+        "distributions_in_returns": {
+          "from_service_config": {
+            "service": "valuationService",
+            "pointer": "/defaults/distributions_in_returns"
+          }
+        },
+        "missing_input_policy": {
+          "from_service_config": {
+            "service": "valuationService",
+            "pointer": "/defaults/missing_input_policy"
+          }
+        }
+      },
+      "requires_gate": {
+        "stage": "data_readiness",
+        "status": "passed",
+        "otherwise": "skip_fail_run"
+      }
+    },
+    {
+      "id": "numeric_review",
+      "service": "reviewService",
+      "depends_on": [
+        "normalized_data",
+        "assumptions",
+        "valuation"
+      ],
+      "input_bindings": {
+        "target_artifacts": [
+          {
+            "from_stage": "normalized_data",
+            "type": "artifactReference"
+          },
+          {
+            "from_stage": "assumptions",
+            "type": "artifactReference"
+          },
+          {
+            "from_stage": "valuation",
+            "type": "artifactReference"
+          }
+        ]
+      },
+      "options_values": {
+        "mode": "numeric"
+      },
+      "requires_gate": {
+        "stage": "data_readiness",
+        "status": "passed",
+        "otherwise": "skip_fail_run"
+      }
+    },
+    {
+      "id": "report",
+      "service": "reportService",
+      "depends_on": [
+        "normalized_data",
+        "assumptions",
+        "valuation",
+        "numeric_review"
+      ],
+      "input_bindings": {
+        "normalized_data": {
+          "from_stage": "normalized_data",
+          "type": "artifactReference"
+        },
+        "assumptions": {
+          "from_stage": "assumptions",
+          "type": "artifactReference"
+        },
+        "valuation": {
+          "from_stage": "valuation",
+          "type": "artifactReference"
+        },
+        "review": {
+          "from_stage": "numeric_review",
+          "type": "artifactReference"
+        }
+      },
+      "options_bindings": {
+        "formats": {
+          "from_request": "/options/output_formats",
+          "default_from_config": "/defaults/output_formats"
+        }
+      },
+      "requires_gate": {
+        "stage": "data_readiness",
+        "status": "passed",
+        "otherwise": "skip_fail_run"
+      }
+    },
+    {
+      "id": "render_review",
+      "service": "reviewService",
+      "depends_on": [
+        "report"
+      ],
+      "input_bindings": {
+        "target_artifacts": [
+          {
+            "from_stage": "report",
+            "type": "artifactReference"
+          }
+        ]
+      },
+      "options_values": {
+        "mode": "render"
+      },
+      "requires_gate": {
+        "stage": "data_readiness",
+        "status": "passed",
+        "otherwise": "skip_fail_run"
+      }
+    }
+  ],
+  "completion": {
+    "required_final_stage": "render_review",
+    "complete_only_when": "All required stage outputs validate and the final review has no unresolved blocking findings.",
+    "partial_when": "Readiness has passed, but a soft four-provider target or optional method/render check remains incomplete with explicit limitations.",
+    "failed_when": "Any readiness requirement is absent or incompatible, a contract/security fails, or a blocking review error remains. Missing five-year coverage never produces a new/reused partial report."
+  },
+  "validation_fixtures": {
+    "company_metadata": "fixtures/companyMetaService.output.json"
+  }
+}

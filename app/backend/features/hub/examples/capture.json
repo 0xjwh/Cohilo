@@ -1,0 +1,43 @@
+{
+  "source": {
+    "url": "https://example.org/field-notes/synthetic-seed-library",
+    "kind": "x_post",
+    "title": "Synthetic post about the seed library trial",
+    "author": "Fictional Northbank Library",
+    "accessed_at": "2026-11-01T09:15:00Z",
+    "acquisition": "post_text",
+    "coverage": "complete",
+    "text": "We put a seed library by the returns desk for six weeks. Visitors took 38 packets. Most chose beans. Our tally records packets taken, so we still do not know how many were planted. The attached sheet shows our weekly counts.",
+    "limitations": [
+      "The attachment's weekly breakdown was unavailable in this synthetic example."
+    ]
+  },
+  "summary": "Northbank Library reports that visitors took 38 seed packets during its six-week trial, with beans the most popular choice. The tally measures packets taken. It leaves the number planted unknown.",
+  "suggested_tags": {
+    "domain": [
+      "Community life"
+    ],
+    "field": [
+      "Public libraries"
+    ],
+    "subject": [
+      "Library programs"
+    ],
+    "topic": [
+      "Seed libraries"
+    ],
+    "focus": [
+      "Packet uptake"
+    ]
+  },
+  "attachments": [
+    {
+      "name": "Weekly packet tally",
+      "kind": "document",
+      "url": "https://example.org/field-notes/synthetic-weekly-tally.pdf",
+      "local_file": null,
+      "status": "unavailable",
+      "note": "The fictional post references a weekly tally. This fixture supplies its link only."
+    }
+  ]
+}

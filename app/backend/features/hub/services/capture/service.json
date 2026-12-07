@@ -1,0 +1,11 @@
+{
+  "id": "capture",
+  "version": "4.0",
+  "description": "Read the source, preserve attachments, summarize its claims and suggest tags at five levels using the library vocabulary.",
+  "instructions": "instructions.md",
+  "output_schema": "../../contracts/capture.schema.json",
+  "example": "../../examples/capture.json",
+  "implementation_status": "chat_agent_and_local_web",
+  "subject_tags_schema": "../../contracts/subject_path.schema.json",
+  "web_acquisition": "../../domain/acquisition.py"
+}

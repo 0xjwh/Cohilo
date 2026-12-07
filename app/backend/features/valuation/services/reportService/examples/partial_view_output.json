@@ -1,0 +1,544 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reportService",
+  "run_id": "fixture-service-contract",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "report_view": {
+      "schema_version": "1.0.0",
+      "run_id": "fixture-report-view",
+      "as_of": "2026-11-01T00:00:00Z",
+      "revision": 0,
+      "company": {
+        "id": "fixture-company",
+        "legal_name": "Fictional Example Company"
+      },
+      "security": {
+        "id": "fixture-security",
+        "company_id": "fixture-company",
+        "ticker": "EXAMPLE",
+        "exchange": "XNAS",
+        "security_type": "common_equity",
+        "price_currency": "USD",
+        "reporting_currency": "USD"
+      },
+      "title": "Fictional Example Company (EXAMPLE) - contract fixture",
+      "quote_timestamp": null,
+      "quality": {
+        "status": "partial",
+        "explanation": "Contract fixture only. No company research or valuation has been performed.",
+        "provider_target": 4,
+        "usable_providers": 0,
+        "independent_groups": 0
+      },
+      "sections": [
+        {
+          "id": "identity",
+          "title": "Report summary",
+          "placement": "main",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "claim": {
+                "text": "This is a fictional schema example, not a real valuation.",
+                "source_ids": [],
+                "point_ids": [],
+                "claim_type": "limitation"
+              }
+            }
+          ]
+        }
+      ],
+      "points": [],
+      "sources": [],
+      "navigation": {
+        "sections": [
+          {
+            "section_id": "identity",
+            "anchor": "section-identity"
+          }
+        ],
+        "references": []
+      },
+      "controls": [],
+      "edit_history": [],
+      "baseline_view": null
+    },
+    "artifact_ids": [],
+    "reuse_decision": "not_generated",
+    "input_fingerprint": null,
+    "notes": [
+      "Fictional contract example; no HTML/PDF files were actually produced."
+    ],
+    "readiness_gate": {
+      "policy_version": "2026-11-16",
+      "status": "passed",
+      "annual_reports": [
+        {
+          "period_id": "FY2022",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2022"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_report",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2023",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2023"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_report",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2024",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2024"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_report",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2025",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2025"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_report",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2026",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2026"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_report",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        }
+      ],
+      "quarterly_reports": [
+        {
+          "period_id": "FY2025Q1",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2025Q1"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "quarterly_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2025Q2",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2025Q2"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "quarterly_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2025Q3",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2025Q3"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "quarterly_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2025Q4",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2025Q4"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_combined_q4_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2026Q1",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2026Q1"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "quarterly_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2026Q2",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2026Q2"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "quarterly_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2026Q3",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2026Q3"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "quarterly_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        },
+        {
+          "period_id": "FY2026Q4",
+          "status": "available",
+          "document_ids": [
+            "SYN_DOC_FY2026Q4"
+          ],
+          "source_ids": [
+            "SYN_FILINGS"
+          ],
+          "evidence_type": "annual_combined_q4_release",
+          "reason": "Fictional contract fixture only; no real report/evidence is asserted."
+        }
+      ],
+      "forecast_years": [
+        {
+          "period_id": "FY2027",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_revenue_FY2027"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_eps_FY2027"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "adjusted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        },
+        {
+          "period_id": "FY2028",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_revenue_FY2028"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_eps_FY2028"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "adjusted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        },
+        {
+          "period_id": "FY2029",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_revenue_FY2029"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_eps_FY2029"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "adjusted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        },
+        {
+          "period_id": "FY2030",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_revenue_FY2030"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_eps_FY2030"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "adjusted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        },
+        {
+          "period_id": "FY2031",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_revenue_FY2031"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_eps_FY2031"
+            ],
+            "source_ids": [
+              "SYN_FORECAST"
+            ],
+            "estimate_group_ids": [
+              "SYN_GROUP"
+            ],
+            "basis": "adjusted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "published_estimate",
+            "reason": "Fictional published-observation shape only; not a real forecast.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        }
+      ],
+      "checked_artifacts": [
+        {
+          "path": "../fixtures/earningsReportService.output.json",
+          "service": "earningsReportService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        },
+        {
+          "path": "../fixtures/forecastService.output.json",
+          "service": "forecastService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        }
+      ],
+      "missing_requirements": [],
+      "reason": "Synthetic gate-shape fixture, not evidence validation or a live run.",
+      "annual_actuals": [
+        {
+          "period_id": "FY2025",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_ACTUAL_revenue_FY2025"
+            ],
+            "source_ids": [
+              "SYN_FILINGS"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "reported",
+            "reason": "Synthetic gate-shape observation only; not real issuer data.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_ACTUAL_eps_FY2025"
+            ],
+            "source_ids": [
+              "SYN_FILINGS"
+            ],
+            "basis": "GAAP diluted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "reported",
+            "reason": "Synthetic gate-shape observation only; not real issuer data.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        },
+        {
+          "period_id": "FY2026",
+          "revenue": {
+            "status": "available",
+            "point_ids": [
+              "SYN_ACTUAL_revenue_FY2026"
+            ],
+            "source_ids": [
+              "SYN_FILINGS"
+            ],
+            "basis": "GAAP",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "reported",
+            "reason": "Synthetic gate-shape observation only; not real issuer data.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          },
+          "eps": {
+            "status": "available",
+            "point_ids": [
+              "SYN_ACTUAL_eps_FY2026"
+            ],
+            "source_ids": [
+              "SYN_FILINGS"
+            ],
+            "basis": "GAAP diluted",
+            "published_at": "2026-10-31T00:00:00Z",
+            "compatible": true,
+            "origin": "reported",
+            "reason": "Synthetic gate-shape observation only; not real issuer data.",
+            "observed_at": "2026-11-01T00:00:00Z",
+            "timing_basis": "published_at"
+          }
+        }
+      ]
+    }
+  },
+  "sources": [],
+  "issues": [
+    {
+      "code": "MISSING_INPUT_ARTIFACT",
+      "severity": "error",
+      "stage": "reportService",
+      "message": "Fixture demonstrates a validated failure envelope; it is not a completed research result."
+    }
+  ],
+  "artifacts": []
+}

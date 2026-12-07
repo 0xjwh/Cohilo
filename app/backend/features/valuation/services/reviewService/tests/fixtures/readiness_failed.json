@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1.0",
+  "service": "reviewService",
+  "run_id": "fixture-service-contract",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "failed",
+  "data": {
+    "mode": "readiness",
+    "release_status": "blocked",
+    "checks": [],
+    "reviewed_artifact_paths": [],
+    "limitations": [
+      "Synthetic positive gate-shape fixture only, not a source audit."
+    ],
+    "follow_up": [],
+    "reuse_decision": "performed",
+    "readiness_gate": {
+      "policy_version": "2026-11-16",
+      "status": "failed",
+      "annual_reports": [],
+      "quarterly_reports": [],
+      "forecast_years": [],
+      "checked_artifacts": [
+        {
+          "path": "../fixtures/earningsReportService.output.json",
+          "service": "earningsReportService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        },
+        {
+          "path": "../fixtures/forecastService.output.json",
+          "service": "forecastService",
+          "schema_version": "1.1.0",
+          "content_hash": null
+        }
+      ],
+      "missing_requirements": [
+        "Required issuer reports and published five-year revenue/EPS forecasts are unavailable in this unexecuted fixture."
+      ],
+      "reason": "Contract fixture showing an early stop, with no report generation or reuse.",
+      "annual_actuals": []
+    }
+  },
+  "sources": [],
+  "issues": [],
+  "artifacts": []
+}

@@ -1,0 +1,43 @@
+# systemd unit metadata and startup ordering. install_worker.sh copies this file into /etc/systemd/system.
+[Unit]
+# Human-readable service name shown by systemctl.
+Description=Cohilo valuation job worker
+# Request the network-online target as a dependency.
+Wants=network-online.target
+# Start after that target; actual endpoint readiness is handled by the worker.
+After=network-online.target
+
+# Process identity, environment and supervision settings.
+[Service]
+# Run under the dedicated unprivileged worker account.
+User=research-worker
+# Use the matching dedicated group.
+Group=research-worker
+# Make the installed research_workspace package discoverable from this directory.
+WorkingDirectory=/opt/research-worker
+# Put the pinned Codex installation first, then standard system commands.
+Environment=PATH=/usr/local/lib/research-agent-tools/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
+# Keep this service account's Codex login/configuration separate from any interactive user.
+Environment=CODEX_HOME=/var/lib/research-worker/.codex
+# Direct API credentials stay in a separate root-owned file, never in a child environment.
+Environment=WORKSPACE_OPENAI_API_KEY_FILE=/etc/research-worker/openai-api-key
+Environment=WORKSPACE_OPENAI_MODEL=gpt-5.4
+# Read the worker API token and HTTPS endpoint from a root-owned private file.
+EnvironmentFile=/etc/research-worker/environment
+# New files default to owner-only access (directories 0700, files 0600 before any explicit mode).
+UMask=0077
+# Start the Python job worker, verify HTTPS using the exported Caddy CA, identify it as vm-worker,
+# store job inputs/outputs in its private spool, and execute stages through the Codex adapter.
+# The URL variable comes from EnvironmentFile; systemd invokes this command directly, without a shell.
+ExecStart=/usr/bin/python3 -m research_workspace.agent_runner --url ${WORKSPACE_AGENT_URL} --ca-file /etc/research-worker/ca.crt --worker-id vm-worker --work-dir /var/lib/research-worker/spool --adapter codex
+# Restart a worker that fails, but do not restart after a clean exit or explicit stop.
+Restart=on-failure
+# Wait five seconds before a failure restart.
+RestartSec=5
+# Stop the worker and every child in its service control group, preventing abandoned job processes.
+KillMode=control-group
+
+# Describe how systemctl enable connects this unit to normal boot.
+[Install]
+# When enabled, start the worker in the normal multi-user system target.
+WantedBy=multi-user.target

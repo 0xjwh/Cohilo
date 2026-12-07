@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153e35">
+  <title>Information Hub · Cohilo</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <!-- workspace-navigation -->
+  <aside id="sidebar" aria-label="Workspace">
+    <div class="brand"><span class="brand-mark" data-icon="brand"></span><span>Information Hub</span></div>
+    <button id="add-source" class="add-source" type="button"><span data-icon="plus"></span>Add source</button>
+    <nav aria-label="Main navigation">
+      <a href="./" data-nav="library"><span data-icon="library"></span><span>Library</span><span class="side-count" id="library-count"></span></a>
+      <a href="?view=queue" data-nav="queue"><span data-icon="review"></span><span>Review queue</span><span class="side-count" id="queue-count"></span></a>
+      <a href="?view=tags" data-nav="tags"><span data-icon="tag"></span><span>Browse tags</span></a>
+    </nav>
+    <div class="storage"><span class="storage-icon" data-icon="database"></span><div><strong>Saved library</strong><small>Workspace storage</small></div></div>
+  </aside>
+  <button id="scrim" aria-label="Close navigation" hidden></button>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" type="button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><span data-icon="menu"></span></button>
+      <div id="breadcrumb" class="breadcrumb">Workspace</div>
+      <label class="search-wrap"><span data-icon="search"></span><input type="search" id="search" placeholder="Search library" aria-label="Search library"><kbd>/</kbd></label>
+    </header>
+    <main id="main" tabindex="-1" aria-busy="true"><p class="empty">Loading library…</p></main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+</body>
+</html>

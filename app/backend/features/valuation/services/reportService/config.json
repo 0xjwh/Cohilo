@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "description": "Report behavior for the agent contract. No new service program is implemented.",
+  "presentation_file": "presentation.json",
+  "report_view_schema": "schemas/report_view.schema.json",
+  "formats": [
+    "html",
+    "pdf"
+  ],
+  "numeric_ledger_required": true,
+  "independent_research_in_renderer": false,
+  "main_language": "Plain English for intermediate finance knowledge",
+  "navigation": {
+    "contents": true,
+    "html_exact_origin_return": true,
+    "pdf_native_links": true,
+    "pdf_outline": true,
+    "pdf_return_to_source_table": true
+  },
+  "editor_exports": {
+    "browser_downloads": true,
+    "editor_preview_downloads_not_guaranteed": true,
+    "in_page_copy_fallback": true,
+    "source_facts_immutable": true
+  },
+  "reuse": {
+    "fingerprint_inputs": true,
+    "include_instruction_version": true,
+    "include_presentation_version": true,
+    "unchanged_action": "reuse_existing_no_new_artifact",
+    "changed_action": "new_revision_preserve_previous"
+  },
+  "quality": {
+    "coverage_source_binding": "config.json#/input_bindings/forecast_coverage",
+    "coverage_shortfall": "Preserve upstream coverage flags and explain the limitation; do not reclassify a source shortfall using report-local thresholds.",
+    "model_forecast_presentation": "Preserve supplied origins and justifications. Display model forecasts clearly; do not decide whether new model forecasts are allowed."
+  },
+  "scenario_order": [
+    "bear",
+    "base",
+    "bull"
+  ],
+  "input_bindings": {
+    "valuation_periods": {
+      "artifact_input": "/inputs/valuation",
+      "period_collection": "/data/periods",
+      "method_collection": "/data/methods",
+      "annual_row_field": "annual_rows",
+      "period_reference_field": "period_id",
+      "target_date_field": "target_date",
+      "policy": "Render the periods and target dates supplied by the valuation artifact. Do not create or truncate a forecast horizon from a report-local year count."
+    },
+    "investor_return_targets": {
+      "artifact_input": "/inputs/valuation",
+      "method_collection": "/data/methods",
+      "annual_row_field": "annual_rows",
+      "entry_price_collection_field": "entry_prices",
+      "rate_point_reference_field": "hurdle_rate_point_id",
+      "point_resolution": "Resolve each supplied rate point from the valuation ledger and its referenced upstream artifacts.",
+      "policy": "Build return-target columns from the supplied entry-price records and rate-point values. Do not insert report-local hurdle rates or calculate new entry prices."
+    },
+    "forecast_coverage": {
+      "preferred_artifact_input": "/inputs/valuation",
+      "json_pointer": "/data/forecast_coverage",
+      "fallback_artifact_inputs": [
+        "/inputs/assumptions",
+        "/inputs/normalized_data"
+      ],
+      "provider_target_field": "provider_target",
+      "attempted_count_field": "providers_attempted",
+      "usable_count_field": "accepted_reputable_provider_count",
+      "independent_count_field": "eligible_independent_groups",
+      "quality_flag_fields": [
+        "requirement_met",
+        "minimum_quality_met"
+      ],
+      "policy": "Preserve the supplied target, counts, flags and limitations. If upstream artifacts disagree or coverage is unavailable, record the discrepancy/missing information and request review; do not choose a favourable value or substitute a local threshold."
+    }
+  },
+  "readiness_policy": {
+    "required_state": "passed",
+    "gate_contract": "schemas/common.schema.json#/$defs/readinessGate",
+    "missing_or_failed": "Stop immediately with failed status. No assumptions, valuation, new report or reuse-as-current report. Never fill missing published periods with model projections.",
+    "preserve_upstream_gate_record": true,
+    "soft_provider_target_shortfall": "Partial status is allowed only after all mandatory report and horizon checks pass."
+  }
+}

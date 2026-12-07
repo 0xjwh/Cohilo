@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/companyMetaService/output.schema.json",
+  "title": "companyMetaService output",
+  "description": "Strict JSON response. Unknown required information is null with an explicit reason; an unavailable value is never zero. No prose outside this object.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "service": {
+      "const": "companyMetaService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "company": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/company"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "security": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/security"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "identity_resolution": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "resolved",
+                "ambiguous",
+                "not_found",
+                "unsupported"
+              ]
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/security"
+              }
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "candidates",
+            "reason"
+          ]
+        },
+        "fiscal_calendar": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "year_end_rule": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_completed_fiscal_year": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/period"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "future_fiscal_years": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/period"
+                  },
+                  "maxItems": 5
+                },
+                "source_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "year_end_rule",
+                "last_completed_fiscal_year",
+                "future_fiscal_years",
+                "source_ids",
+                "reason"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "business_profile": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "segments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "claims": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/claim"
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "description",
+                      "claims"
+                    ]
+                  }
+                },
+                "claims": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/claim"
+                  }
+                },
+                "reason": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "description",
+                "segments",
+                "claims",
+                "reason"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "company",
+        "security",
+        "identity_resolution",
+        "fiscal_calendar",
+        "business_profile",
+        "missing_fields"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ]
+}

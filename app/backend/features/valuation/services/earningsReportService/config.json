@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Document acquisition, identity and summary caching policy; no report-downloading or summarization runtime is implemented.",
+  "defaults": {
+    "history_years": 5,
+    "include_newer_quarters": true,
+    "use_cached_documents": true,
+    "summary_instruction_version": "1.0.0",
+    "summary_schema_version": "1.0.0",
+    "artifact_root": "artifacts/earnings",
+    "quarters_count": 8
+  },
+  "upstream_policy": {
+    "required_service": "companyMetaService",
+    "validate_schema": true,
+    "validate_hash_when_present": true,
+    "require_resolved_security": true,
+    "check_as_of": true
+  },
+  "document_selection": {
+    "prefer": [
+      "issuer_investor_relations",
+      "regulatory_filing"
+    ],
+    "download_original_document": true,
+    "latest_completed_fiscal_years_from_issuer_calendar": true,
+    "include_quarters_after_latest_annual_period": true,
+    "document_identity_fields": [
+      "issuer_id",
+      "document_type",
+      "primary_period_id",
+      "official_document_id_when_available"
+    ],
+    "new_quarter_is_new_report_not_new_annual_version": true,
+    "allow_one_document_to_cover_multiple_periods": true,
+    "required_fiscal_quarters": "The eight most recent completed fiscal quarters, not merely the quarters newer than the latest annual report."
+  },
+  "cache_policy": {
+    "hash_algorithm": "sha256",
+    "hash_material": "original_document_bytes",
+    "reuse_requires": [
+      "same_report_identity",
+      "same_content_hash",
+      "same_summary_instruction_version",
+      "same_summary_schema_version",
+      "available_valid_saved_summary",
+      "available_valid_saved_original"
+    ],
+    "unchanged_content_and_versions": {
+      "document_action": "reuse",
+      "summary_action": "reuse",
+      "create_duplicate_original": false,
+      "create_new_summary": false,
+      "archive_previous": false
+    },
+    "changed_document": {
+      "validate_new_document_before_archive": true,
+      "document_action": "archive_and_replace",
+      "summary_action": "resummarize",
+      "archive_previous_original": true,
+      "archive_previous_summary": true,
+      "preserve_prior_versions_on_failure": true
+    },
+    "summary_version_only_change": {
+      "document_action": "reuse",
+      "summary_action": "resummarize",
+      "archive_unchanged_original": false,
+      "archive_replaced_summary_after_validation": true
+    },
+    "failed_retrieval": "Retain existing cache and disclose inability to establish current freshness; do not claim unchanged without evidence.",
+    "summary_scope_compatibility": "Same document-summary instruction/schema versions and hashes, OR an explicit equivalent-scope compatibility assessment. A history/discovery-only policy change is not automatically a new financial summary requirement."
+  },
+  "summary_policy": {
+    "topics": [
+      "overview",
+      "revenue_and_segments",
+      "margins",
+      "cash_flow_and_capex",
+      "cash_and_debt",
+      "shares_sbc_and_dilution",
+      "management_guidance",
+      "one_off_items",
+      "risks",
+      "valuation_implications"
+    ],
+    "plain_language_audience": "medium_finance_knowledge",
+    "use_claim_objects": true,
+    "claim_types_separate": [
+      "reported_fact",
+      "guidance",
+      "analytical_judgment",
+      "limitation"
+    ],
+    "financial_numbers_reference_points": true,
+    "locators_required": true,
+    "do_not_normalize_accounting_basis": true,
+    "no_new_valuation_or_forecast": true
+  },
+  "sec_access": {
+    "maximum_requests_per_second": 10,
+    "shared_across_workers": true,
+    "declared_user_agent_required": true,
+    "official_source": "https://www.sec.gov/about/webmaster-frequently-asked-questions",
+    "last_verified": "2026-11-01"
+  },
+  "storage_policy": {
+    "originals_directory": "originals",
+    "summaries_directory": "summaries",
+    "archive_directory": "archive",
+    "paths_relative_to_output_artifact": true,
+    "never_overwrite_other_fiscal_periods": true
+  },
+  "status_policy": {
+    "complete": "All requested reports have usable original documents and valid summaries.",
+    "partial": "At least one requested report is usable; coverage or summary gaps remain explicit.",
+    "failed": "Upstream identity fails or no requested report can be used."
+  },
+  "required_coverage": {
+    "annual_reports": 5,
+    "quarterly_reports": 8,
+    "allow_combined_annual_q4_release": true,
+    "missing_policy": "Return exact missing periods; orchestrator readiness fails before assumptions/valuation/report.",
+    "annual_actual_baseline": {
+      "completed_years": 2,
+      "metrics": [
+        "revenue",
+        "GAAP_diluted_EPS"
+      ],
+      "keep_five_annual_documents": true
+    }
+  },
+  "previous_output_contracts": {
+    "1.0.0": "schemas/legacy/v1.0.0/output.schema.json",
+    "1.1.0": "schemas/output.schema.json"
+  },
+  "summary_contract_note": "A new coverage/envelope version does not itself change unchanged document-summary instructions. Preserve the actual saved summary schema hash/version and validate it against its original contract.",
+  "summary_contract_scope": {
+    "version": "1.0.0",
+    "meaning": "Per-document content selection, valuation-relevant topics and summary payload. Acquisition history/quarter scope, readiness checks and API cache policy are separate controls.",
+    "unchanged_topics_and_payload": "The readiness release1.1.0 does not itself change the per-document summary requirements.",
+    "historical_provenance": "Preserve actual saved instruction/schema versions and hashes; never replace an old hash with a new file hash or claim identical instructions when only compatible.",
+    "reuse_after_acquisition_only_change": "An explicit equivalent document-summary-scope assessment may permit reuse of a validated unchanged original/summary. Record old/current instruction hashes and reason; changed summary content/schema still requires regeneration."
+  },
+  "freshness_policy": {
+    "check_at_each_requested_daily_run": "Check current official document/results index against all required periods before relying on the previous cache index.",
+    "sec_accession": "A stable accession identifies a filing, but does not prove the saved response is forever immutable; check current availability/corrections/removals.",
+    "mutable_issuer_pages": "Use a conditional request where supported, or obtain current content under the request cache policy. Do not assert current freshness solely from a stored URL.",
+    "raw_vs_canonical": "Preserve original byte hash. If page chrome changes, reuse only after comparing the FULL canonical article, financial tables and notes with a documented extraction version. Record raw hash change and canonical comparison; never call raw content unchanged.",
+    "failure": "Preserve originals and disclose unverified freshness; do not count missing/corrupt files as complete reporting."
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/marketDataService/output.schema.json",
+  "title": "marketDataService output",
+  "description": "Strict JSON response. Unknown required information is null with an explicit reason; an unavailable value is never zero. No prose outside this object.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "service": {
+      "const": "marketDataService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "security_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "quote_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "price_type": {
+              "enum": [
+                "last_trade",
+                "regular_close",
+                "delayed_quote",
+                "unavailable"
+              ]
+            },
+            "market_state": {
+              "enum": [
+                "open",
+                "closed",
+                "unknown"
+              ]
+            },
+            "quote_timestamp": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "exchange_timezone": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "price_currency": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "price_type",
+            "market_state",
+            "quote_timestamp",
+            "exchange_timezone",
+            "price_currency",
+            "reason"
+          ]
+        },
+        "capital_market_inputs": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "risk_free_rate": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "equity_risk_premium": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "beta": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cost_of_debt": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "tax_rate": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "equity_market_value": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "debt_market_value": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/point"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "risk_free_rate",
+            "equity_risk_premium",
+            "beta",
+            "cost_of_debt",
+            "tax_rate",
+            "equity_market_value",
+            "debt_market_value"
+          ]
+        },
+        "input_definitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "point_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "definition": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tenor_or_window": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "benchmark": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "point_id",
+              "definition",
+              "tenor_or_window",
+              "benchmark",
+              "observation_date",
+              "reason"
+            ]
+          }
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "field",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "security_id",
+        "quote",
+        "quote_context",
+        "capital_market_inputs",
+        "input_definitions",
+        "missing_fields"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/issue"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/artifact"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "status",
+    "data",
+    "sources",
+    "issues",
+    "artifacts"
+  ]
+}

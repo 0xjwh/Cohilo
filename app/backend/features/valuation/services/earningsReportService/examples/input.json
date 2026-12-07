@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1.0",
+  "service": "earningsReportService",
+  "run_id": "fictional_fixture_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "company_metadata": {
+      "path": "../fixtures/companyMetaService.output.json",
+      "service": "companyMetaService",
+      "schema_version": "1.0.0",
+      "content_hash": "37b75194b6c3dba640fac1ee796c2cad6850476e3e544ef9ca53d2ab37b43dee"
+    },
+    "previous_output": {
+      "path": "../tests/fixtures/legacy_v1_output.json",
+      "service": "earningsReportService",
+      "schema_version": "1.0.0",
+      "content_hash": null
+    }
+  },
+  "options": {
+    "history_years": 5,
+    "include_newer_quarters": true,
+    "quarters_count": 8
+  }
+}

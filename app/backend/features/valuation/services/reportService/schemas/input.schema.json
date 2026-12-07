@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/reportService/1.1.0/input.schema.json",
+  "title": "reportService input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "reportService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "normalized_data": {
+          "$ref": "common.schema.json#/$defs/artifactReference"
+        },
+        "assumptions": {
+          "$ref": "common.schema.json#/$defs/artifactReference"
+        },
+        "valuation": {
+          "$ref": "common.schema.json#/$defs/artifactReference"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "previous_report": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "normalized_data",
+        "assumptions",
+        "valuation"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "formats": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "html",
+              "pdf"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "allow_partial": {
+          "type": "boolean"
+        },
+        "reuse_unchanged": {
+          "type": "boolean"
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

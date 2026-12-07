@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.1.0",
+  "service": "assumptionService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "normalized_data": {
+      "path": "../fixtures/normalizationService.output.json",
+      "service": "normalizationService",
+      "schema_version": "1.1.0",
+      "content_hash": "9b9f197f82f87200a23f6b1825f99090bf4d6bc277b0c33d5ee9bb527ca8108e"
+    },
+    "user_assumptions": null
+  },
+  "options": {
+    "run_mode": "synthetic_fixture",
+    "forecast_years": 5,
+    "scenarios": [
+      "bear",
+      "base",
+      "bull"
+    ],
+    "published_forecast_preference": true,
+    "model_projections_allowed": true,
+    "investor_hurdle_rates": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "missing_input_policy": "continue_partial"
+  }
+}

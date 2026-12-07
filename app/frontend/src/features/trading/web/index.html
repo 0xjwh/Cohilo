@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>Trading Coach · Cohilo</title>
+  <link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- workspace-navigation -->
+  <a href="#main" class="skip">Skip to trading journal</a>
+  <main id="main">
+    <header class="page-header"><div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6v12m0-5 5-5 4 4 5-7M14 5h5v5"/></svg></span><div><p class="eyebrow">YOUR TRADING PRACTICE</p><h1>Trading journal & coach</h1><p class="subtitle">Plan the trade. Review the execution. Keep the lesson.</p></div></div><button class="button primary" id="new-trade"><span aria-hidden="true">＋</span> New trade setup</button></header>
+    <nav class="view-tabs" aria-label="Trading views"><button data-view="journal" aria-current="page">Journal <span id="trade-count" class="count">0</span></button><button data-view="rules">Rules & configuration</button><button data-view="source">Workbook & formulas</button><span class="local-label"><span></span>Saved in workspace</span></nav>
+    <div id="app" aria-busy="true"><div class="empty">Loading your trading journal…</div></div>
+    <footer><span>Cohilo <span class="footer-divider">/</span> Trading Coach</span><span>Process coaching · No broker connection</span></footer>
+  </main>
+  <dialog id="trade-dialog" aria-labelledby="trade-dialog-title"><div class="dialog-head"><div><p class="eyebrow">TRADE WORKSPACE</p><h2 id="trade-dialog-title">New trade setup</h2></div><button id="close-dialog" class="icon-button" aria-label="Close trade editor">×</button></div><div id="editor"></div></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

@@ -1,0 +1,1252 @@
+{
+  "schema_version": "1.1.0",
+  "description": "Reviewed calculation definitions and method-routing policy. This file specifies agent work; it does not implement a valuation engine or authorize new assumptions.",
+  "input_resolution": {
+    "path_base": "submitted_input_json_directory",
+    "validate_upstream_schema": true,
+    "verify_content_hash_when_present": true,
+    "verify_as_of": true,
+    "verify_security_identity": true,
+    "resolve_points_from_both_input_ledgers": true
+  },
+  "calculation_policy": {
+    "fetch_provider_data": false,
+    "change_financial_assumptions": false,
+    "invent_missing_inputs": false,
+    "evaluate_freeform_expression_text": false,
+    "retain_full_precision": true,
+    "round_only_for_display": true,
+    "missing_value": "null_with_reason",
+    "default_horizon_years": 5,
+    "scenario_order": [
+      "bear",
+      "base",
+      "bull"
+    ],
+    "always_assess": [
+      "pe",
+      "dcf"
+    ],
+    "assess_sotp_when_distinct_businesses": true,
+    "other_methods": "Assess only when economically relevant or explicitly requested; record not_applicable/not_selected with a reason.",
+    "multiple_basis": "Use the matched earnings or shareholder-cash-flow basis; do not mix enterprise and equity denominators.",
+    "DCF_future_share_prices": "Require future debt, cash, distributions and share-count schedules; current intrinsic value is not an annual target price."
+  },
+  "method_registry": {
+    "version": "1.2.0",
+    "methods": [
+      {
+        "id": "pe",
+        "name": "P/E",
+        "routing": "always_assess"
+      },
+      {
+        "id": "dcf",
+        "name": "Discounted cash flow",
+        "routing": "always_assess"
+      },
+      {
+        "id": "p_fcf",
+        "name": "P/FCF",
+        "routing": "when_relevant_or_requested"
+      },
+      {
+        "id": "ev_revenue",
+        "name": "EV / revenue",
+        "routing": "when_relevant_or_requested"
+      },
+      {
+        "id": "ev_ebitda",
+        "name": "EV / EBITDA",
+        "routing": "when_relevant_or_requested"
+      },
+      {
+        "id": "sotp",
+        "name": "Sum of the parts",
+        "routing": "assess_if_distinct_segments"
+      },
+      {
+        "id": "p_tbv",
+        "name": "Price / tangible book value",
+        "routing": "financial_companies_or_requested"
+      },
+      {
+        "id": "residual_income",
+        "name": "Residual income",
+        "routing": "financial_companies_or_requested"
+      },
+      {
+        "id": "affo",
+        "name": "Price / AFFO",
+        "routing": "property_reits_or_requested"
+      },
+      {
+        "id": "nav",
+        "name": "Net asset value",
+        "routing": "property_reits_or_requested"
+      },
+      {
+        "id": "rnpv",
+        "name": "Risk-adjusted project NPV",
+        "routing": "development_projects_or_requested"
+      }
+    ],
+    "description": "Stable IDs are used by software; name is the readable report label. Do not print IDs such as p_fcf as names."
+  },
+  "formula_registry": {
+    "version": "1.2.0",
+    "note": "Authoritative formula definitions, display expressions and ordered input roles. The owner path links to explanatory instructions. Renderers may display expressions but must never eval expression text; approved calculation IDs use explicit implementations. Vector/date formulas require the recorded context.",
+    "formulas": [
+      {
+        "id": "time_fraction",
+        "ordered_inputs": [
+          "quote_timestamp(context)",
+          "target_date(context)"
+        ],
+        "output_unit": "years",
+        "plain_name": "Time between quote and valuation date",
+        "expression": "(target_timestamp - quote_timestamp) / seconds_per_year",
+        "description": "Convert the elapsed time from the recorded quote to the valuation date into years. Date-time inputs and the day-count convention must be supplied as calculation context.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "context_required",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "median",
+        "ordered_inputs": [
+          "compatible_values..."
+        ],
+        "output_unit": "same_as_input",
+        "plain_name": "Middle comparable forecast",
+        "expression": "median(compatible_values)",
+        "description": "Sort eligible comparable observations and use the middle value, or the average of the two middle values when the count is even.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "mean",
+        "ordered_inputs": [
+          "compatible_values..."
+        ],
+        "output_unit": "same_as_input",
+        "plain_name": "Average comparable forecast",
+        "expression": "sum(compatible_values) / count(compatible_values)",
+        "description": "Add the eligible comparable observations and divide by their count.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "growth_projection",
+        "ordered_inputs": [
+          "previous_value",
+          "growth_fraction"
+        ],
+        "output_unit": "same_as_previous",
+        "plain_name": "Projection using a growth assumption",
+        "expression": "previous_value * (1 + growth_fraction)",
+        "description": "Multiply the previous value by one plus the assumed growth rate.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "add",
+        "ordered_inputs": [
+          "compatible_values..."
+        ],
+        "output_unit": "same_as_input",
+        "plain_name": "Add the listed amounts",
+        "expression": "sum(compatible_values)",
+        "description": "Add the listed input amounts. The inputs must use compatible units and definitions.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "subtract",
+        "ordered_inputs": [
+          "value",
+          "deduction"
+        ],
+        "output_unit": "same_as_input",
+        "plain_name": "Deduct the second amount",
+        "expression": "value - deduction",
+        "description": "Subtract the second input from the first input.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "multiply",
+        "ordered_inputs": [
+          "factor_a",
+          "factor_b"
+        ],
+        "output_unit": "derived_units",
+        "plain_name": "Multiply the two inputs",
+        "expression": "factor_a * factor_b",
+        "description": "Multiply the first input by the second input.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "divide",
+        "ordered_inputs": [
+          "numerator",
+          "nonzero_denominator"
+        ],
+        "output_unit": "derived_units",
+        "plain_name": "Divide the first input by the second",
+        "expression": "numerator / nonzero_denominator",
+        "description": "Divide the first input by the second input; the denominator must not be zero.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "pe_price",
+        "ordered_inputs": [
+          "eps",
+          "pe_multiple"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Share price from EPS and P/E",
+        "expression": "eps * pe_multiple",
+        "description": "Multiply earnings per share by the assumed price-to-earnings multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "fcf_per_share",
+        "ordered_inputs": [
+          "equity_cash_flow",
+          "economic_shares"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Shareholder cash flow per share",
+        "expression": "equity_cash_flow / economic_shares",
+        "description": "Divide shareholder cash flow by the economic share count.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "p_fcf_price",
+        "ordered_inputs": [
+          "fcf_per_share",
+          "p_fcf_multiple"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Share price from cash flow and P/FCF",
+        "expression": "fcf_per_share * p_fcf_multiple",
+        "description": "Multiply shareholder free cash flow per share by the selected P/FCF multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "entry_price",
+        "ordered_inputs": [
+          "future_price",
+          "hurdle_rate",
+          "years"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Entry price for a target annual return",
+        "expression": "future_price / (1 + hurdle_rate) ** years",
+        "description": "Discount the future scenario share price at the investor target annual return. This calculation excludes distributions unless they are separately modelled.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "price_cagr",
+        "ordered_inputs": [
+          "future_price",
+          "spot_price",
+          "years"
+        ],
+        "output_unit": "fraction",
+        "plain_name": "Annualised share-price return",
+        "expression": "(future_price / spot_price) ** (1 / years) - 1",
+        "description": "Calculate the constant yearly share-price growth rate between the starting quote and the scenario price. CAGR means compound annual growth rate.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "fcff",
+        "ordered_inputs": [
+          "ebit",
+          "tax_rate",
+          "da",
+          "capex",
+          "delta_nwc"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Cash left after operating tax and investment",
+        "expression": "ebit * (1 - tax_rate) + da - capex - delta_nwc",
+        "description": "Start with operating profit after tax. Add back depreciation, then deduct capital spending and extra cash tied up in operating working capital.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "wacc",
+        "ordered_inputs": [
+          "equity_weight",
+          "cost_of_equity",
+          "debt_weight",
+          "cost_of_debt",
+          "tax_shield_rate"
+        ],
+        "output_unit": "fraction",
+        "plain_name": "Required return for debt and equity funding",
+        "expression": "equity_weight * cost_of_equity + debt_weight * cost_of_debt * (1 - tax_shield_rate)",
+        "description": "Weight the shareholder return and after-tax borrowing cost by their funding shares.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "terminal_growth",
+        "ordered_inputs": [
+          "normalized_next_cash_flow",
+          "discount_rate",
+          "growth_rate"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Value after the detailed forecast",
+        "expression": "normalized_next_cash_flow / (discount_rate - growth_rate)",
+        "description": "Divide the next sustainable annual cash flow by the discount rate less the long-term growth rate. The discount rate must exceed growth.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "terminal_exit",
+        "ordered_inputs": [
+          "normalized_terminal_metric",
+          "terminal_multiple"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Value using a final-year multiple",
+        "expression": "normalized_terminal_metric * terminal_multiple",
+        "description": "Multiply the normalised final-year metric by the selected exit multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "dcf_operating_value",
+        "ordered_inputs": [
+          "explicit_cash_flows_and_dates",
+          "terminal_value_and_date",
+          "discount_factors"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Present value of operating cash flows",
+        "expression": "sum(cash_flow_t / discount_factor_t) + terminal_value / terminal_discount_factor",
+        "description": "Add the present values of the explicit forecast cash flows and the value after that forecast. The dated schedules must be supplied as calculation context.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "context_required",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "dcf_horizon_value",
+        "ordered_inputs": [
+          "post_horizon_flows_and_dates",
+          "terminal_value_and_date",
+          "horizon_date",
+          "discount_factors"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Business value at a future valuation date",
+        "expression": "sum(post_horizon_cash_flow_t / horizon_discount_factor_t) + terminal_value / horizon_terminal_discount_factor",
+        "description": "Value cash flows after the future valuation date, using that date as the discounting reference. Do not include cash already paid out before the date.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "context_required",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "equity_bridge",
+        "ordered_inputs": [
+          "operating_value",
+          "nonoperating_assets",
+          "senior_claims",
+          "nci"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Convert operating value to shareholder value",
+        "expression": "operating_value + nonoperating_assets - senior_claims - nci",
+        "description": "Add assets valued outside the operating business, then deduct debt, other prior claims and value belonging to minority shareholders.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "value_per_share",
+        "ordered_inputs": [
+          "equity_value",
+          "economic_shares"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Shareholder value per share",
+        "expression": "equity_value / economic_shares",
+        "description": "Divide total shareholder value by the economic share count.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "ev_revenue_value",
+        "ordered_inputs": [
+          "revenue",
+          "ev_revenue_multiple"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Business value from revenue",
+        "expression": "revenue * ev_revenue_multiple",
+        "description": "Multiply revenue by the selected enterprise-value-to-revenue multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "ev_ebitda_value",
+        "ordered_inputs": [
+          "ebitda",
+          "ev_ebitda_multiple"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Business value from EBITDA",
+        "expression": "ebitda * ev_ebitda_multiple",
+        "description": "Multiply EBITDA by the selected enterprise-value-to-EBITDA multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "implied_ev_ebit",
+        "ordered_inputs": [
+          "ev_revenue_multiple",
+          "operating_margin"
+        ],
+        "output_unit": "multiple",
+        "plain_name": "Operating-profit multiple implied by revenue",
+        "expression": "ev_revenue_multiple / operating_margin",
+        "description": "Divide the revenue multiple by operating margin to express the same business value relative to operating profit.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "sotp_equity",
+        "ordered_inputs": [
+          "component_values",
+          "other_assets",
+          "central_cost_value",
+          "claims",
+          "nci"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Shareholder value from the separate businesses",
+        "expression": "sum(component_values) + other_assets - central_cost_value - claims - nci",
+        "description": "Add separate business and asset values, then deduct shared costs, prior claims and minority shareholder value.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "tbv_per_share",
+        "ordered_inputs": [
+          "tangible_common_equity",
+          "economic_shares"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Tangible book equity per share",
+        "expression": "tangible_common_equity / economic_shares",
+        "description": "Divide tangible common shareholder equity by the economic share count.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "p_tbv_price",
+        "ordered_inputs": [
+          "tbv_per_share",
+          "p_tbv_multiple"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Share price from tangible book equity",
+        "expression": "tbv_per_share * p_tbv_multiple",
+        "description": "Multiply tangible book equity per share by the selected price-to-tangible-book multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "residual_income",
+        "ordered_inputs": [
+          "net_income",
+          "cost_of_equity",
+          "beginning_book_equity"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Profit above the required shareholder return",
+        "expression": "net_income - cost_of_equity * beginning_book_equity",
+        "description": "Deduct the required shareholder return on beginning equity from net income.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "residual_equity_value",
+        "ordered_inputs": [
+          "book_equity",
+          "residual_income_path",
+          "continuing_value",
+          "cost_of_equity"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Shareholder value from excess future profits",
+        "expression": "book_equity + PV(residual_income_path) + PV(continuing_value)",
+        "description": "Add current book equity to the present value of future profits above the required return. The dated schedules must be supplied as calculation context.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "context_required",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "affo_price",
+        "ordered_inputs": [
+          "affo_per_share",
+          "p_affo_multiple"
+        ],
+        "output_unit": "currency_per_share",
+        "plain_name": "Share price from property cash earnings",
+        "expression": "affo_per_share * p_affo_multiple",
+        "description": "Multiply AFFO per share by the selected price-to-AFFO multiple.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "property_value",
+        "ordered_inputs": [
+          "noi",
+          "capitalisation_rate"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Property value from recurring income",
+        "expression": "noi / capitalisation_rate",
+        "description": "Divide property net operating income by the selected capitalisation rate.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "nav_equity",
+        "ordered_inputs": [
+          "asset_values",
+          "liabilities_and_other_claims"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Net asset value for shareholders",
+        "expression": "sum(asset_values) - sum(liabilities_and_other_claims)",
+        "description": "Deduct liabilities and other relevant claims from the combined asset value.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "project_rnpv",
+        "ordered_inputs": [
+          "state_probabilities",
+          "state_cash_flows",
+          "dates",
+          "discount_factors"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Risk-adjusted project value",
+        "expression": "sum(state_probability_t * state_cash_flow_t / discount_factor_t)",
+        "description": "Value each cash-flow outcome using its own probability and timing. Development costs must use the probability of actually incurring that cost.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "context_required",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "discounted_cash_flow",
+        "ordered_inputs": [
+          "cash_flow",
+          "discount_rate",
+          "years"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Value today of a future cash flow",
+        "expression": "cash_flow / (1 + discount_rate) ** years",
+        "description": "Discount a future operating cash flow to the valuation date using the business discount rate. This is a cash amount, not a shareholder entry price.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      },
+      {
+        "id": "stable_fcff",
+        "ordered_inputs": [
+          "nopat",
+          "stable_growth",
+          "stable_roic"
+        ],
+        "output_unit": "currency",
+        "plain_name": "Long-term cash flow after growth investment",
+        "expression": "nopat * (1 - stable_growth / stable_roic)",
+        "description": "Deduct the reinvestment needed to support long-term growth from operating profit after tax. Sustainable growth requires investment; growth divided by return on invested capital is the reinvestment share.",
+        "definition_source": "config.json#/formula_registry",
+        "expression_is_executable": false,
+        "evaluation": "approved_scalar_operation",
+        "implementation_status": "contract_only"
+      }
+    ]
+  },
+  "metric_registry": {
+    "version": "1.3.0",
+    "note": "Authoritative machine-readable metric definitions and raw stored units. Report labels use plain_name; point-specific accounting and timing definitions remain in the ledger. Rates are decimal fractions.",
+    "metrics": [
+      {
+        "id": "spot_price",
+        "unit": "currency_per_share",
+        "plain_name": "Share price at the recorded quote time",
+        "description": "Market price of one traded share; the quote time is part of its meaning."
+      },
+      {
+        "id": "eps",
+        "unit": "currency_per_share",
+        "plain_name": "Earnings per share (EPS)",
+        "description": "Profit attributed to one share. Keep reported, adjusted and modelled earnings separate."
+      },
+      {
+        "id": "pe_multiple",
+        "unit": "multiple",
+        "plain_name": "Price-to-earnings multiple (P/E)",
+        "description": "Share price divided by earnings per share; a modelling multiple is an assumption."
+      },
+      {
+        "id": "fcf",
+        "unit": "currency",
+        "plain_name": "Free cash flow (FCF)",
+        "description": "Cash remaining after investment. The point basis must state the exact cash-flow definition."
+      },
+      {
+        "id": "fcf_per_share",
+        "unit": "currency_per_share",
+        "plain_name": "Shareholder free cash flow per share",
+        "description": "Cash available to common shareholders divided by the relevant economic share count."
+      },
+      {
+        "id": "p_fcf_multiple",
+        "unit": "multiple",
+        "plain_name": "Price-to-free-cash-flow multiple (P/FCF)",
+        "description": "Equity value divided by cash available to shareholders, using a consistent cash-flow definition."
+      },
+      {
+        "id": "revenue",
+        "unit": "currency",
+        "plain_name": "Revenue",
+        "description": "Sales before operating costs, financing costs and taxes."
+      },
+      {
+        "id": "ebit",
+        "unit": "currency",
+        "plain_name": "Operating profit before interest and tax (EBIT)",
+        "description": "Operating profit before financing costs and tax."
+      },
+      {
+        "id": "ebitda",
+        "unit": "currency",
+        "plain_name": "Profit before interest, tax, depreciation and amortisation (EBITDA)",
+        "description": "Operating earnings before depreciation and amortisation; this is not cash flow."
+      },
+      {
+        "id": "net_income",
+        "unit": "currency",
+        "plain_name": "Net profit",
+        "description": "Profit after operating expenses, financing costs and taxes; retain the accounting basis."
+      },
+      {
+        "id": "operating_margin",
+        "unit": "fraction",
+        "plain_name": "Operating profit margin",
+        "description": "Operating profit divided by revenue."
+      },
+      {
+        "id": "growth_rate",
+        "unit": "fraction",
+        "plain_name": "Growth rate",
+        "description": "Change from the previous period, stored as a decimal fraction."
+      },
+      {
+        "id": "tax_rate",
+        "unit": "fraction",
+        "plain_name": "Tax rate",
+        "description": "The numeric point rationale specifies the definition and accounting basis."
+      },
+      {
+        "id": "hurdle_rate",
+        "unit": "fraction",
+        "plain_name": "Investor target annual return",
+        "description": "Return used to calculate an entry price; it is separate from the business discount rate."
+      },
+      {
+        "id": "wacc",
+        "unit": "fraction",
+        "plain_name": "Weighted average cost of capital (WACC)",
+        "description": "Required return for the combined debt and equity funding of the operating business."
+      },
+      {
+        "id": "cost_of_equity",
+        "unit": "fraction",
+        "plain_name": "Required return for shareholders",
+        "description": "Return shareholders require for the risk they take."
+      },
+      {
+        "id": "cost_of_debt",
+        "unit": "fraction",
+        "plain_name": "Borrowing cost",
+        "description": "Required return paid to lenders before any separately specified tax adjustment."
+      },
+      {
+        "id": "equity_weight",
+        "unit": "fraction",
+        "plain_name": "Share of funding supplied by equity",
+        "description": "Equity market value divided by the relevant total funding value."
+      },
+      {
+        "id": "debt_weight",
+        "unit": "fraction",
+        "plain_name": "Share of funding supplied by debt",
+        "description": "Debt value divided by the relevant total funding value."
+      },
+      {
+        "id": "depreciation_amortisation",
+        "unit": "currency",
+        "plain_name": "Depreciation and amortisation",
+        "description": "Accounting allocation of earlier investment costs; added back when converting operating profit to cash."
+      },
+      {
+        "id": "capex",
+        "unit": "currency",
+        "plain_name": "Capital expenditure",
+        "description": "Cash investment in long-lived assets such as factories and equipment."
+      },
+      {
+        "id": "delta_nwc",
+        "unit": "currency",
+        "plain_name": "Change in operating working capital",
+        "description": "Additional cash tied up in operating assets less operating liabilities; a negative change releases cash."
+      },
+      {
+        "id": "fcff",
+        "unit": "currency",
+        "plain_name": "Cash available to lenders and shareholders (FCFF)",
+        "description": "Cash generated by the business after operating tax and investment, before financing payments."
+      },
+      {
+        "id": "fcfe",
+        "unit": "currency",
+        "plain_name": "Cash available to shareholders (FCFE)",
+        "description": "Cash remaining for shareholders after investment and net debt financing."
+      },
+      {
+        "id": "debt",
+        "unit": "currency",
+        "plain_name": "Debt",
+        "description": "Interest-bearing borrowing, with classification and relevant date stated."
+      },
+      {
+        "id": "cash",
+        "unit": "currency",
+        "plain_name": "Cash and specified investments",
+        "description": "Cash or investments included under the exact definition recorded for this point."
+      },
+      {
+        "id": "other_assets",
+        "unit": "currency",
+        "plain_name": "Other specified assets",
+        "description": "Additional assets included in this calculation; the rationale identifies the assets."
+      },
+      {
+        "id": "other_claims",
+        "unit": "currency",
+        "plain_name": "Other amounts deducted from shareholder value",
+        "description": "Specified obligations or reserves; the rationale explains what is being deducted."
+      },
+      {
+        "id": "nci",
+        "unit": "currency",
+        "plain_name": "Value belonging to minority shareholders",
+        "description": "Value attributed to shareholders outside the parent company."
+      },
+      {
+        "id": "economic_shares",
+        "unit": "shares",
+        "plain_name": "Shares used in the valuation",
+        "description": "The economic share count used to turn total profit or equity value into a per-share amount."
+      },
+      {
+        "id": "terminal_value",
+        "unit": "currency",
+        "plain_name": "Value after the explicit forecast period",
+        "description": "Value of cash flows beyond the detailed forecast, measured at the stated future date."
+      },
+      {
+        "id": "operating_value",
+        "unit": "currency",
+        "plain_name": "Value of the operating business",
+        "description": "Value generated by operating activities before the cash, debt and other shareholder adjustments."
+      },
+      {
+        "id": "equity_value",
+        "unit": "currency",
+        "plain_name": "Value available to shareholders",
+        "description": "Operating value plus separate assets, less debt and other prior claims."
+      },
+      {
+        "id": "ev_revenue_multiple",
+        "unit": "multiple",
+        "plain_name": "Enterprise-value-to-revenue multiple",
+        "description": "Value of the operating business divided by revenue."
+      },
+      {
+        "id": "ev_ebitda_multiple",
+        "unit": "multiple",
+        "plain_name": "Enterprise-value-to-EBITDA multiple",
+        "description": "Value of the operating business divided by EBITDA."
+      },
+      {
+        "id": "tbv",
+        "unit": "currency",
+        "plain_name": "Tangible book equity",
+        "description": "Common shareholder accounting equity after the specified intangible-asset deductions."
+      },
+      {
+        "id": "tbv_per_share",
+        "unit": "currency_per_share",
+        "plain_name": "Tangible book equity per share",
+        "description": "Tangible common shareholder equity divided by economic shares."
+      },
+      {
+        "id": "p_tbv_multiple",
+        "unit": "multiple",
+        "plain_name": "Price-to-tangible-book-value multiple",
+        "description": "Share price divided by tangible book equity per share."
+      },
+      {
+        "id": "book_equity",
+        "unit": "currency",
+        "plain_name": "Book value of common shareholder equity",
+        "description": "Accounting equity attributable to common shareholders."
+      },
+      {
+        "id": "residual_income",
+        "unit": "currency",
+        "plain_name": "Profit above the required shareholder return",
+        "description": "Net income less the required return on beginning common shareholder equity."
+      },
+      {
+        "id": "affo",
+        "unit": "currency",
+        "plain_name": "Adjusted funds from operations (AFFO)",
+        "description": "A property-company cash-earnings measure; retain the issuer definition and adjustments."
+      },
+      {
+        "id": "affo_per_share",
+        "unit": "currency_per_share",
+        "plain_name": "Adjusted funds from operations per share",
+        "description": "AFFO attributed to each economic share."
+      },
+      {
+        "id": "p_affo_multiple",
+        "unit": "multiple",
+        "plain_name": "Price-to-AFFO multiple",
+        "description": "Share price divided by AFFO per share."
+      },
+      {
+        "id": "noi",
+        "unit": "currency",
+        "plain_name": "Net operating income from property",
+        "description": "Property income less relevant property operating costs before financing."
+      },
+      {
+        "id": "capitalisation_rate",
+        "unit": "fraction",
+        "plain_name": "Property income capitalisation rate",
+        "description": "Property net operating income divided by property value."
+      },
+      {
+        "id": "nav",
+        "unit": "currency",
+        "plain_name": "Net asset value (NAV)",
+        "description": "Value of specified assets less liabilities and other relevant claims."
+      },
+      {
+        "id": "project_rnpv",
+        "unit": "currency",
+        "plain_name": "Risk-adjusted project value",
+        "description": "Project value after explicitly allowing for development outcomes, cash flows and timing."
+      },
+      {
+        "id": "stage_probability",
+        "unit": "fraction",
+        "plain_name": "Probability of reaching the development stage",
+        "description": "Explicit probability for the stated project outcome or stage."
+      },
+      {
+        "id": "years",
+        "unit": "years",
+        "plain_name": "Time to the valuation date, in years",
+        "description": "Time between the recorded quote and the target valuation date under the stated day-count convention."
+      },
+      {
+        "id": "projected_price",
+        "unit": "currency_per_share",
+        "plain_name": "Share price in the scenario",
+        "description": "A future share price calculated from explicit scenario inputs."
+      },
+      {
+        "id": "current_value_per_share",
+        "unit": "currency_per_share",
+        "plain_name": "Estimated value per share today",
+        "description": "A current valuation, distinct from a future sale price or an entry-price threshold."
+      },
+      {
+        "id": "entry_price",
+        "unit": "currency_per_share",
+        "plain_name": "Entry price for the target annual return",
+        "description": "Price today that would earn the target price return if the future scenario price occurs."
+      },
+      {
+        "id": "annual_price_return",
+        "unit": "fraction",
+        "plain_name": "Annualised share-price return",
+        "description": "Constant yearly growth rate that links the starting share price to the scenario price; distributions are excluded unless separately modelled."
+      },
+      {
+        "id": "professional_price_target",
+        "unit": "currency_per_share",
+        "plain_name": "Published analyst share-price target",
+        "description": "An external target with its own date, horizon and methodology."
+      },
+      {
+        "id": "net_debt",
+        "unit": "currency",
+        "plain_name": "Net debt",
+        "description": "Specified debt less specified cash under a consistent definition."
+      },
+      {
+        "id": "non_operating_assets",
+        "unit": "currency",
+        "plain_name": "Assets outside the operating valuation",
+        "description": "Assets added separately because their value is not included in operating cash flows."
+      },
+      {
+        "id": "senior_claims",
+        "unit": "currency",
+        "plain_name": "Amounts deducted before common shareholder value",
+        "description": "Specified debt, reserves and other prior claims; do not deduct an amount already captured in cash flows twice."
+      },
+      {
+        "id": "central_cost_value",
+        "unit": "currency",
+        "plain_name": "Value of shared head-office costs",
+        "description": "Value deducted for group costs not included in individual business valuations."
+      },
+      {
+        "id": "total_asset_value",
+        "unit": "currency",
+        "plain_name": "Total value of the assets",
+        "description": "Combined value of the specified assets before relevant deductions."
+      },
+      {
+        "id": "project_cash_flow",
+        "unit": "currency",
+        "plain_name": "Cash flow from the project",
+        "description": "Cash flow attributed to the identified project and its specified development state."
+      },
+      {
+        "id": "terminal_growth",
+        "unit": "fraction",
+        "plain_name": "Long-term growth after the forecast period",
+        "description": "Sustainable annual growth assumed after the explicit forecast ends."
+      },
+      {
+        "id": "terminal_pv_share",
+        "unit": "fraction",
+        "plain_name": "Share of business value from later cash flows",
+        "description": "Present value of the post-forecast value divided by total operating value."
+      },
+      {
+        "id": "explicit_cash_flow_pv",
+        "unit": "currency",
+        "plain_name": "Present value of a forecast cash flow",
+        "description": "Value today of a specific forecast-period cash flow."
+      },
+      {
+        "id": "terminal_value_pv",
+        "unit": "currency",
+        "plain_name": "Present value of cash flows after the forecast",
+        "description": "Value today of the post-forecast business value."
+      },
+      {
+        "id": "fcf_yield",
+        "unit": "fraction",
+        "plain_name": "Free-cash-flow yield",
+        "description": "Cash flow divided by the consistently defined price or value denominator."
+      },
+      {
+        "id": "share_dilution",
+        "unit": "fraction",
+        "plain_name": "Growth in the share count",
+        "description": "Increase in shares that spreads shareholder value across more shares."
+      },
+      {
+        "id": "fx_rate",
+        "unit": "index",
+        "plain_name": "Currency conversion rate",
+        "description": "Conversion rate between the stated source and destination currencies."
+      },
+      {
+        "id": "cfo",
+        "unit": "currency",
+        "plain_name": "Cash from operating activities",
+        "description": "Cash generated by operating activities before capital expenditure; it is not free cash flow."
+      },
+      {
+        "id": "nopat",
+        "unit": "currency",
+        "plain_name": "Operating profit after tax (NOPAT)",
+        "description": "Operating profit after operating tax, before interest and other financing effects."
+      },
+      {
+        "id": "period_fraction",
+        "unit": "fraction",
+        "plain_name": "Proportion or calculation factor",
+        "description": "A dimensionless proportion or factor. Its rationale states what is being measured."
+      },
+      {
+        "id": "net_margin",
+        "unit": "fraction",
+        "plain_name": "Net profit margin",
+        "description": "Net profit divided by revenue. A future margin chosen by the modeller is an assumption."
+      },
+      {
+        "id": "roic",
+        "unit": "fraction",
+        "plain_name": "Return on invested capital (ROIC)",
+        "description": "After-tax operating profit divided by the capital needed to run the business."
+      },
+      {
+        "id": "actual_shares",
+        "unit": "shares",
+        "plain_name": "Actual ordinary shares outstanding",
+        "description": "Dated actual common-share count from the issuer or provider; distinct from diluted period-average shares and an assumed economic share count."
+      },
+      {
+        "id": "gross_profit",
+        "unit": "currency",
+        "plain_name": "Gross profit",
+        "description": "Revenue less cost of goods sold, on the stated reported/adjusted basis."
+      },
+      {
+        "id": "gross_margin",
+        "unit": "fraction",
+        "plain_name": "Gross profit margin",
+        "description": "Gross profit divided by revenue on a consistent accounting basis."
+      },
+      {
+        "id": "dividend_per_share",
+        "unit": "currency_per_share",
+        "plain_name": "Dividend per share",
+        "description": "Declared regular dividend for the stated payment period; annualization must be explicit."
+      },
+      {
+        "id": "dividend_yield",
+        "unit": "fraction",
+        "plain_name": "Indicated dividend yield",
+        "description": "Annualized regular dividend per share divided by the stated share price; not a guarantee of future payments."
+      }
+    ]
+  },
+  "dcf_walkthrough": {
+    "audience": "Reader with intermediate finance knowledge",
+    "steps": [
+      {
+        "id": "DCF01",
+        "title": "Forecast cash the business can generate",
+        "formula_id": "fcff",
+        "explanation": "Start with operating profit after tax, add back depreciation, then deduct capital spending and additional operating working capital. This cash belongs to lenders and shareholders before financing payments.",
+        "required_point_roles": [
+          "ebit",
+          "tax_rate",
+          "depreciation_amortisation",
+          "capex",
+          "delta_nwc"
+        ]
+      },
+      {
+        "id": "DCF02",
+        "title": "Allow for investment after the detailed forecast",
+        "formula_id": "stable_fcff",
+        "explanation": "Stable growth divided by stable ROIC gives the share of after-tax operating profit that must be reinvested. The rest can be distributed without reducing the assumed growth.",
+        "required_point_roles": [
+          "terminal_nopat",
+          "stable_growth",
+          "stable_roic"
+        ]
+      },
+      {
+        "id": "DCF03",
+        "title": "Value cash flows beyond the forecast",
+        "formula_id": "terminal_growth",
+        "explanation": "Divide the next sustainable annual cash flow by WACC less long-term growth. The result is measured at the end of the detailed forecast, so it must still be discounted to the analysis date.",
+        "required_point_roles": [
+          "normalized_next_cash_flow",
+          "wacc",
+          "terminal_growth"
+        ]
+      },
+      {
+        "id": "DCF04",
+        "title": "Translate future cash into value at the analysis date",
+        "formula_id": "discounted_cash_flow",
+        "explanation": "Discount each remaining cash flow and the post-forecast value over its exact time from the recorded quote or valuation reference date. Do not include an elapsed portion of the first year twice.",
+        "required_point_roles": [
+          "cash_flow",
+          "wacc",
+          "years"
+        ]
+      },
+      {
+        "id": "DCF05",
+        "title": "Convert business value into shareholder value",
+        "formula_id": "equity_bridge",
+        "explanation": "Add separately valued cash and investments; deduct debt, any explicit operating reserve and other prior claims once. Explain each deduction.",
+        "required_point_roles": [
+          "operating_value",
+          "nonoperating_assets",
+          "senior_claims",
+          "nci"
+        ]
+      },
+      {
+        "id": "DCF06",
+        "title": "Divide by the shares used in the valuation",
+        "formula_id": "value_per_share",
+        "explanation": "Divide shareholder value by the explicitly defined economic share count. A share-count assumption is not a sourced future dilution schedule.",
+        "required_point_roles": [
+          "equity_value",
+          "economic_shares"
+        ]
+      }
+    ],
+    "rate_explanation": {
+      "WACC": "The required return for debt and equity funding. A higher WACC reduces the value today of unchanged future cash flows. State whether its components were sourced, supplied by the user, or assumed.",
+      "ROIC": "The operating profit generated for each unit of business capital. At fixed growth and profit, higher stable ROIC needs less reinvestment and leaves more cash available. It is not the return on buying the stock.",
+      "investor_hurdle": "The desired annual investment return used in entry-price calculations. It is separate from WACC and ROIC.",
+      "terminal_share": "Present value of post-forecast operating value divided by total operating value; it is neither a probability nor a share-return forecast."
+    },
+    "source_disclosure": "For each scenario rate, show point ID, origin, source/component IDs, calculation or assumption rationale, date and sensitivity. Never present an illustrative rate as independently estimated.",
+    "legacy_example_caution": "The earlier MU 13% WACC and 12% ROIC were illustrative unsourced assumptions; these contracts do not establish them as correct or make them production defaults."
+  },
+  "sensitivity_policy": {
+    "hold_other_assumptions_fixed": true,
+    "label_axes_as_hypothetical": true,
+    "require_axis_point_ids": true,
+    "WACC_effect": "Change discount factors and terminal denominator, leaving operating forecasts unchanged.",
+    "ROIC_effect": "Change terminal reinvestment and cash flow, leaving the explicit operating forecast unchanged unless a separate full scenario is requested.",
+    "growth_effect": "Recalculate both terminal profit growth and required reinvestment. Growth is not automatically value-creating when returns on new capital are below the required funding return."
+  },
+  "semantic_checks": [
+    "all_point_and_source_references_resolve_from_saved_inputs",
+    "all_formula_substitutions_match_ordered_input_values_and_result",
+    "currency_period_security_units_and_claim_level_are_consistent",
+    "discount_rate_exceeds_terminal_growth",
+    "positive_required_denominators",
+    "stable_growth_and_ROIC_imply_sustainable_reinvestment",
+    "source_and_assumption_classification_preserved",
+    "scenario_first_year_ascending",
+    "current_DCF_and_future_sale_price_are_separate",
+    "source_shortfalls_and_missing_financing_schedules_are_visible",
+    "no_silent_assumption_change_to_reconcile_methods"
+  ],
+  "defaults": {
+    "missing_input_policy": "continue_partial",
+    "methods_requested": [
+      "pe",
+      "dcf"
+    ],
+    "distributions_in_returns": "excluded"
+  },
+  "standalone_fixture_contracts": {
+    "companyMetaService": "fixtures/companyMetaService.output.schema.json",
+    "earningsReportService": "fixtures/earningsReportService.output.schema.json",
+    "forecastService": "fixtures/forecastService.output.schema.json",
+    "marketDataService": "fixtures/marketDataService.output.schema.json",
+    "normalizationService": "fixtures/normalizationService.output.schema.json",
+    "assumptionService": "fixtures/assumptionService.output.schema.json"
+  },
+  "forecast_quality_policy": {
+    "soft_target": "At least four accepted reputable forecast publishers.",
+    "minimum_usable_quality": "At least one reputable provider with usable comparable estimates permits partial work.",
+    "independence": "Count verified independent estimate groups separately; shared or unknown feeds must not be called independent.",
+    "partial_status": "A soft four-publisher shortfall may remain partial only after mandatory five-year published EPS/revenue and report/actual readiness passes. Missing required future years fails the run."
+  },
+  "investor_hurdle_rates_source": {
+    "request_pointer": "/options/investor_hurdle_rates",
+    "assumptions_reference_pointer": "/inputs/assumptions",
+    "policy": "Use the explicit return targets in the validated valuation request. If the supplied assumptions artifact includes corresponding rate points, preserve their IDs and check that they agree. Do not load a sibling configuration file or invent a fallback rate. A disagreement blocks affected entry-price calculations until it is resolved."
+  },
+  "readiness_policy": {
+    "required_state": "passed",
+    "gate_contract": "schemas/common.schema.json#/$defs/readinessGate",
+    "missing_or_failed": "Stop immediately with failed status. No assumptions, valuation, new report or reuse-as-current report. Never fill missing published periods with model projections.",
+    "preserve_upstream_gate_record": true,
+    "soft_provider_target_shortfall": "Partial status is allowed only after all mandatory report and horizon checks pass."
+  }
+}

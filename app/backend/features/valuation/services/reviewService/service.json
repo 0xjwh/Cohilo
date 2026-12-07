@@ -1,0 +1,11 @@
+{
+  "id": "reviewService",
+  "version": "1.1.0",
+  "description": "Review source support, arithmetic, readability and rendered behavior.",
+  "instructions": "instructions.md",
+  "input_schema": "schemas/input.schema.json",
+  "output_schema": "schemas/output.schema.json",
+  "config": "config.json",
+  "dependencies": [],
+  "implementation_status": "agent_contract_only"
+}

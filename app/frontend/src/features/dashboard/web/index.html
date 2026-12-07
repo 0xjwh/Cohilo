@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Monitor board · Dashboard · Cohilo</title>
+  <link rel="stylesheet" href="board.css">
+  <script type="module" src="board.js"></script>
+</head>
+<body>
+  <!-- workspace-navigation -->
+  <header class="masthead">
+    <div class="mast-inner">
+      <span class="brand"><i class="brandmark" aria-hidden="true"><b></b><b></b><b></b></i>Dashboard</span>
+      <nav class="app-nav" aria-label="Dashboard pages"><a href="./" aria-current="page">Board</a><a href="configurations">Configurations</a></nav>
+      <div class="mast-tools"><time id="today"></time><button class="on-dark" data-command="help"><span aria-hidden="true">＋</span> Add from chat</button></div>
+    </div>
+  </header>
+  <main>
+    <div class="page-head"><h1>Monitor board</h1><button class="primary" id="refresh-all" disabled><span class="refresh-icon" aria-hidden="true">⟳</span> <span>Refresh all</span></button></div>
+    <p class="feedback" id="feedback" role="status" hidden></p>
+    <div class="workspace">
+      <section class="board" aria-label="Monitor workspace">
+        <div class="board-tools">
+          <span class="counter" id="count">Loading monitors…</span>
+          <div class="switch" aria-label="Board view" role="group">
+            <button id="view-canvas" aria-pressed="true">Canvas</button><button id="view-list" aria-pressed="false">List</button>
+          </div>
+        </div>
+        <div id="viewport" class="viewport"><div class="surface" id="surface"></div></div>
+      </section>
+      <aside aria-label="Earnings and notifications">
+        <section class="side-panel"><header><h2>Earnings timeline</h2><span class="small-count" id="event-count">—</span></header><div id="events"></div></section>
+        <section class="side-panel"><header><h2>Notifications</h2><span class="small-count" id="unread">—</span></header><div id="notifications"></div>
+          <div class="alerts-control" id="alerts-control" hidden>
+            <span>Desktop alerts</span><button type="button" class="secondary" id="desktop-alerts" aria-label="Desktop alerts" aria-pressed="false" disabled>Off</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <dialog id="details" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="icon-button close" aria-label="Close dialog">×</button></div>
+    <div class="dialog-content" id="dialog-content"></div>
+  </dialog>
+  <noscript>Enable JavaScript to view the board or ask for your monitors in chat.</noscript>
+</body>
+</html>

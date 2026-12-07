@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.1.0",
+  "service": "earningsReportService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "security_id": "fixture-security",
+    "periods": [
+      {
+        "id": "FY2026",
+        "kind": "fiscal_year",
+        "label": "Synthetic FY2026",
+        "end_date": "2026-08-31"
+      }
+    ],
+    "points": [
+      {
+        "id": "raw_revenue_fy2026",
+        "metric": "revenue",
+        "value": 100,
+        "unit": "currency",
+        "currency": "USD",
+        "period_id": "FY2026",
+        "basis": "GAAP",
+        "origin": "reported",
+        "status": "available",
+        "source_ids": [
+          "SYN_FILINGS"
+        ],
+        "input_ids": [],
+        "formula_id": null,
+        "rationale": "Synthetic contract example only; not a real company observation.",
+        "scale": 1000000,
+        "raw_value_text": "USD100 million",
+        "security_id": "fixture-security"
+      }
+    ],
+    "reports": [
+      {
+        "report_identity": {
+          "issuer_id": "fixture-company",
+          "document_type": "annual_report",
+          "primary_period_id": "FY2026",
+          "official_document_id": "SYNTHETIC_ANNUAL_REPORT_2026"
+        },
+        "document": {
+          "id": "SYN_DOC_2026",
+          "document_type": "annual_report",
+          "title": "Synthetic annual report fixture",
+          "url": "https://example.invalid/annual-report-2026",
+          "published_at": "2026-10-20T12:00:00Z",
+          "period_id": "FY2026",
+          "source_id": "SYN_FILINGS",
+          "content_hash": "ad6c8ff04854a5f01f96b3a27b5fbec51702c4b167cbacab7716e78543d7ff58",
+          "content_path": "synthetic_annual_report.txt",
+          "summary_artifact_id": "SYN_SUMMARY_2026",
+          "summary_instruction_version": "1.0.0",
+          "summary_schema_version": "1.0.0",
+          "retrieval_status": "downloaded",
+          "summary_status": "generated",
+          "notes": [
+            "This file and processing metadata are hypothetical fixture values, not a claim of a provider download."
+          ]
+        },
+        "covered_period_ids": [
+          "FY2026"
+        ],
+        "processing": {
+          "content_changed": true,
+          "document_action": "download_new",
+          "summary_action": "create",
+          "reason": "Synthetic cache-metadata contract example; no provider operation was executed.",
+          "new_document_validated": true,
+          "original_artifact_id": "SYN_REPORT_2026",
+          "summary_artifact_id": "SYN_SUMMARY_2026",
+          "previous_original_archive_artifact_id": null,
+          "previous_summary_archive_artifact_id": null
+        },
+        "summary": {
+          "overview": {
+            "text": "Fictional annual report contract fixture; not real company evidence.",
+            "point_ids": [],
+            "source_ids": [
+              "SYN_FILINGS"
+            ],
+            "claim_type": "limitation"
+          },
+          "revenue_and_segments": [
+            {
+              "text": "Revenue is shown by the fictional raw point.",
+              "point_ids": [
+                "raw_revenue_fy2026"
+              ],
+              "source_ids": [
+                "SYN_FILINGS"
+              ],
+              "claim_type": "reported_fact"
+            }
+          ],
+          "margins": [],
+          "cash_flow_and_capex": [],
+          "cash_and_debt": [],
+          "shares_sbc_and_dilution": [],
+          "management_guidance": [],
+          "one_off_items": [],
+          "risks": [],
+          "valuation_implications": [],
+          "financial_point_ids": [
+            "raw_revenue_fy2026"
+          ],
+          "unavailable_topics": [
+            {
+              "topic": "margins",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "cash_flow_and_capex",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "cash_and_debt",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "shares_sbc_and_dilution",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "management_guidance",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "one_off_items",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "risks",
+              "reason": "No information supplied in the synthetic fixture."
+            },
+            {
+              "topic": "valuation_implications",
+              "reason": "No information supplied in the synthetic fixture."
+            }
+          ]
+        },
+        "unavailable_reason": null
+      }
+    ],
+    "coverage": {
+      "requested_completed_years": 5,
+      "completed_fiscal_year_ids": [
+        "FY2026"
+      ],
+      "newer_fiscal_quarter_ids": [],
+      "complete": false,
+      "reason": "Only the explicitly synthetic annual period is requested.",
+      "required_completed_fiscal_year_ids": [
+        "FY2022",
+        "FY2023",
+        "FY2024",
+        "FY2025",
+        "FY2026"
+      ],
+      "missing_completed_fiscal_year_ids": [
+        "FY2022",
+        "FY2023",
+        "FY2024",
+        "FY2025"
+      ],
+      "requested_quarters_count": 8,
+      "required_fiscal_quarter_ids": [
+        "FY2025Q1",
+        "FY2025Q2",
+        "FY2025Q3",
+        "FY2025Q4",
+        "FY2026Q1",
+        "FY2026Q2",
+        "FY2026Q3",
+        "FY2026Q4"
+      ],
+      "covered_fiscal_quarter_ids": [],
+      "missing_fiscal_quarter_ids": [
+        "FY2025Q1",
+        "FY2025Q2",
+        "FY2025Q3",
+        "FY2025Q4",
+        "FY2026Q1",
+        "FY2026Q2",
+        "FY2026Q3",
+        "FY2026Q4"
+      ],
+      "quarterly_reporting_complete": false,
+      "annual_actual_coverage": []
+    },
+    "missing_fields": [
+      {
+        "field": "cash_flow",
+        "reason": "Not supplied in this small synthetic fixture."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "SYN_FILINGS",
+      "provider": "Synthetic issuer",
+      "title": "Synthetic contract fixture; not market evidence",
+      "url": "https://example.invalid/SYN_FILINGS",
+      "published_at": "2026-10-20T12:00:00Z",
+      "accessed_at": "2026-11-01T00:00:00Z",
+      "source_type": "filing"
+    }
+  ],
+  "issues": [
+    {
+      "code": "SYNTHETIC_FIXTURE",
+      "severity": "info",
+      "stage": "contract_fixture",
+      "message": "Fictional earningsReportService contract fixture only; no real issuer, quote, analyst estimate or executed provider request is represented."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "SYN_REPORT_2026",
+      "kind": "original_document",
+      "path": "synthetic_annual_report.txt",
+      "content_hash": "ad6c8ff04854a5f01f96b3a27b5fbec51702c4b167cbacab7716e78543d7ff58",
+      "media_type": "text/plain"
+    },
+    {
+      "id": "SYN_SUMMARY_2026",
+      "kind": "document_summary",
+      "path": "synthetic_annual_report.summary.json",
+      "schema_version": "1.0.0",
+      "media_type": "application/json"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://informationhub.local/contracts/v2/query.schema.json",
+  "title": "Retrieve saved items by tag",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "path": {
+      "description": "An ordered subject path prefix starting at the domain. Include each ancestor to select the intended branch.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {"type": "string", "pattern": "\\S"},
+      "default": []
+    },
+    "tags": {
+      "description": "Exact label values at any of the five levels. Each value must be distinct after trimming and case folding. An empty list includes every item.",
+      "type": "array",
+      "items": {"type": "string", "pattern": "\\S"},
+      "uniqueItems": true,
+      "default": []
+    },
+    "match": {
+      "type": "string",
+      "enum": ["all", "any"],
+      "default": "all"
+    },
+    "reviewed_only": {
+      "description": "Restrict to items with a user-reviewed tag path.",
+      "type": "boolean",
+      "default": false
+    }
+  }
+}

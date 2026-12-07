@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/marketDataService/input.schema.json",
+  "title": "marketDataService input",
+  "description": "Standalone agent request. Defaults are owned by config.json; supplied inputs and options must match this contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "service": {
+      "const": "marketDataService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "company_metadata": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference"
+            },
+            {
+              "properties": {
+                "service": {
+                  "const": "companyMetaService"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "company_metadata"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "quote",
+              "risk_free_rate",
+              "equity_risk_premium",
+              "beta",
+              "cost_of_debt",
+              "tax_rate",
+              "equity_market_value",
+              "debt_market_value"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "quote_preference": {
+          "enum": [
+            "regular_close",
+            "latest_available_at_as_of"
+          ]
+        },
+        "allow_delayed_quotes": {
+          "type": "boolean"
+        },
+        "provider_profile_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional secret-free provider profile path, relative to this submitted input JSON. The caller must provide or explicitly authorize this profile; it is not automatically loaded."
+        },
+        "credential_file_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional user-authorized local environment file path, relative to this submitted input JSON. Read named secrets only during an explicitly requested refresh; never emit their values."
+        },
+        "authorized_credential_env_names": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "description": "Environment-variable names explicitly authorized by the user for this refresh. Configuration presence alone is not authorization to read secret values."
+        },
+        "api_cache_policy_path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit daily cache policy. Same-day validated saved success OR provider error is reused; absent/corrupt saved responses are not valid hits."
+        }
+      },
+      "required": []
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

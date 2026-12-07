@@ -1,0 +1,39 @@
+# The image contains application source and its contracts.
+# Begin with an empty build context: exclude everything unless a later ! rule allows it.
+**
+# Allow Docker to read the image recipe.
+!Dockerfile
+# Re-include the parent directory so its explicitly allowed children can be traversed.
+!app/
+# Re-include the frontend directory itself.
+!app/frontend/
+# Allow frontend source and manifests; later exclusions remove dependencies, generated output and secrets.
+!app/frontend/**
+# Re-include the backend directory itself.
+!app/backend/
+# Allow backend code, requirements and feature contracts; later exclusions remove test trees and secrets.
+!app/backend/**
+# Re-include the Python entry-point package directory.
+!research_workspace/
+# Include only its import-routing module, not arbitrary files in that directory.
+!research_workspace/__init__.py
+# Exclude environment/credential files at every depth, even inside an otherwise allowed tree.
+**/.env*
+# Exclude Git metadata at any depth.
+**/.git
+# Exclude local Python virtual environments.
+**/.venv
+# Exclude Python bytecode cache directories.
+**/__pycache__
+# Exclude individual compiled Python files.
+**/*.pyc
+# Exclude local JavaScript dependencies; the image installs its own locked dependencies.
+**/node_modules
+# Exclude the local pnpm package cache.
+**/.pnpm-store
+# Exclude an old host frontend build; the Docker build creates a fresh bundle.
+app/frontend/dist
+# Exclude backend integration tests from the shipped image.
+app/backend/tests
+# Exclude feature test directories from the shipped image.
+app/backend/features/*/tests

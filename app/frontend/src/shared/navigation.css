@@ -1,0 +1,218 @@
+:root {
+  --workspace-nav-height: calc(56px + env(safe-area-inset-top, 0px));
+  --ws-bg: #f5f7f5;
+  --ws-surface: #ffffff;
+  --ws-raised: #edf3ef;
+  --ws-text: #20372d;
+  --ws-muted: #53685c;
+  --ws-border: #c7d4cb;
+  --ws-accent: #206443;
+}
+
+.workspace-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: var(--workspace-nav-height);
+  padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0
+    max(12px, env(safe-area-inset-left, 0px));
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  border-bottom: 1px solid var(--ws-border);
+  font:
+    600 14px/1.4 'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+.workspace-name {
+  flex-shrink: 0;
+  letter-spacing: -0.025em;
+}
+.workspace-switcher {
+  display: flex;
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.workspace-switcher a {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 2px clamp(10px, 1.2vw, 20px) 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ws-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.workspace-switcher a:hover,
+.workspace-settings-button:hover {
+  background: var(--ws-raised);
+  color: var(--ws-text);
+}
+.workspace-switcher a[aria-current] {
+  color: var(--ws-accent);
+  border-bottom-color: var(--ws-accent);
+}
+.workspace-header :focus-visible {
+  outline: 2px solid var(--ws-accent);
+  outline-offset: -3px;
+}
+.workspace-header .workspace-settings-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--ws-border);
+  border-radius: 7px;
+  padding: 8px 12px;
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  font: inherit;
+  cursor: pointer;
+}
+.workspace-settings-button circle {
+  fill: var(--ws-surface);
+}
+.workspace-header .workspace-settings {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  color: var(--ws-text);
+  box-shadow: 0 18px 70px #0004;
+  font:
+    400 16px/1.5 'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+.workspace-settings::backdrop {
+  background: #101c23a3;
+}
+.workspace-settings .workspace-settings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.workspace-settings h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.workspace-settings-heading button {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ws-border);
+  border-radius: 7px;
+  color: var(--ws-text);
+  background: var(--ws-raised);
+  font-size: 26px;
+  cursor: pointer;
+}
+.workspace-settings label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.workspace-settings #workspace-appearance {
+  appearance: auto;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--ws-border);
+  border-radius: 7px;
+  color: var(--ws-text);
+  background: var(--ws-surface);
+  font: inherit;
+}
+.workspace-settings p {
+  margin: 12px 0 0;
+  color: var(--ws-muted);
+  font-size: 14px;
+}
+.workspace-settings .workspace-billing {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ws-border);
+}
+.workspace-settings .workspace-billing label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0;
+}
+.workspace-billing input[type='checkbox'] {
+  appearance: auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ws-accent);
+}
+.workspace-billing [role='status']:not(:empty),
+.workspace-billing button {
+  margin-top: 12px;
+}
+.workspace-billing [role='status'] {
+  color: var(--ws-muted);
+  font-size: 14px;
+}
+.workspace-settings .workspace-billing [role='alert'] {
+  color: var(--ws-danger, #8f331f);
+}
+.workspace-billing button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--ws-border);
+  border-radius: 7px;
+  background: var(--ws-raised);
+  color: var(--ws-text);
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .workspace-name {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .workspace-header {
+    gap: 6px;
+    padding-inline: max(6px, env(safe-area-inset-left, 0px))
+      max(6px, env(safe-area-inset-right, 0px));
+  }
+  .workspace-header .workspace-settings-button {
+    padding: 8px;
+  }
+  .workspace-settings-button span {
+    display: none;
+  }
+  .workspace-switcher {
+    font-size: 13px;
+  }
+}

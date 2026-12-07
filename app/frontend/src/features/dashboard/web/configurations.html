@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Configurations · Dashboard · Cohilo</title>
+  <link rel="stylesheet" href="board.css">
+  <link rel="stylesheet" href="configurations.css">
+  <script type="module" src="configurations.js"></script>
+</head>
+<body>
+  <!-- workspace-navigation -->
+  <header class="masthead">
+    <div class="mast-inner">
+      <span class="brand"><i class="brandmark" aria-hidden="true"><b></b><b></b><b></b></i>Dashboard</span>
+      <nav class="app-nav" aria-label="Dashboard pages"><a href="./">Board</a><a href="configurations" aria-current="page">Configurations</a></nav>
+    </div>
+  </header>
+  <main>
+    <div class="page-head"><h1>Configurations</h1></div>
+    <p id="notice" class="feedback" role="status" hidden></p>
+    <div class="config-layout">
+      <section class="config-panel saved-panel" aria-labelledby="saved-heading">
+        <header class="panel-heading"><h2 id="saved-heading">Configured monitors</h2><span class="small-count" id="count" aria-label="Number of monitors">—</span></header>
+        <div id="monitors"><p class="panel-message">Loading monitors…</p></div>
+      </section>
+      <section class="config-panel new-panel" id="new-monitor" aria-labelledby="new-heading">
+        <header class="panel-heading"><h2 id="new-heading">New monitor</h2></header>
+        <form id="propose-form">
+          <label class="field"><span>What do you want to monitor?</span><textarea name="intent" required rows="3" maxlength="1000" placeholder="What is the annual UK CPI inflation rate?"></textarea></label>
+          <label class="field"><span>Source link <span class="optional">(optional)</span></span><input name="url" type="url" maxlength="4096" autocomplete="url" placeholder="https://"></label>
+          <button type="submit" class="primary">Preview configuration</button>
+          <p class="form-note" id="propose-status" role="status">Leave the link blank to find a public source for your question.</p>
+          <div id="discovery-result"></div>
+        </form>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to view and edit monitor configurations.</noscript>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <header class="dialog-head"><h2 id="editor-title">Edit configuration</h2><button type="button" id="close-editor" class="icon-button close" aria-label="Close editor">×</button></header>
+    <form id="edit-form">
+      <fieldset id="edit-body">
+        <div id="preview"></div>
+        <section class="edit-section" aria-labelledby="settings-heading">
+          <h3 id="settings-heading">Monitor settings</h3>
+          <div id="monitor-fields" class="field-grid"></div>
+        </section>
+        <section class="edit-section" aria-labelledby="sources-heading">
+          <h3 id="sources-heading">Sources</h3><p class="section-note">Use an element’s #id or its dashboard-generated HTML locator. Leave the locator blank to discover a match.</p>
+          <div id="source-fields"></div>
+          <button type="button" class="secondary" id="add-source">Add source</button>
+        </section>
+      </fieldset>
+      <footer class="edit-footer">
+        <div id="edit-status" role="status" hidden></div>
+        <div><button type="button" class="secondary" id="cancel-edit">Cancel</button><button type="submit" class="primary" id="save-edit">Validate and save</button></div>
+      </footer>
+    </form>
+  </dialog>
+</body>
+</html>

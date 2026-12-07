@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "fixture-report-view",
+  "as_of": "2026-11-01T00:00:00Z",
+  "revision": 0,
+  "company": {
+    "id": "fixture-company",
+    "legal_name": "Fictional Example Company"
+  },
+  "security": {
+    "id": "fixture-security",
+    "company_id": "fixture-company",
+    "ticker": "EXAMPLE",
+    "exchange": "XNAS",
+    "security_type": "common_equity",
+    "price_currency": "USD",
+    "reporting_currency": "USD"
+  },
+  "title": "Fictional Example Company (EXAMPLE) - contract fixture",
+  "quote_timestamp": null,
+  "quality": {
+    "status": "partial",
+    "explanation": "Contract fixture only. No company research or valuation has been performed.",
+    "provider_target": 4,
+    "usable_providers": 0,
+    "independent_groups": 0
+  },
+  "sections": [
+    {
+      "id": "identity",
+      "title": "Report summary",
+      "placement": "main",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "claim": {
+            "text": "This is a fictional schema example, not a real valuation.",
+            "source_ids": [],
+            "point_ids": [],
+            "claim_type": "limitation"
+          }
+        }
+      ]
+    }
+  ],
+  "points": [],
+  "sources": [],
+  "navigation": {
+    "sections": [
+      {
+        "section_id": "identity",
+        "anchor": "section-identity"
+      }
+    ],
+    "references": []
+  },
+  "controls": [],
+  "edit_history": [],
+  "baseline_view": null
+}

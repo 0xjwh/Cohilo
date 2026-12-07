@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://informationhub.local/contracts/v3/bundle.schema.json",
+  "title": "Retrieved hub records for downstream use",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "query", "count", "items"],
+  "properties": {
+    "schema_version": {"const": "3.0"},
+    "query": {"$ref": "query.schema.json", "required": ["tags", "match", "reviewed_only", "path"]},
+    "count": {"type": "integer", "minimum": 0},
+    "items": {"type": "array", "items": {"$ref": "record.schema.json"}}
+  }
+}

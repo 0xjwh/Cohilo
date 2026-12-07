@@ -1,0 +1,24 @@
+/.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+/data/**
+!/data/README.md
+/archive/**
+!/archive/README.md
+/app/frontend/node_modules/
+/app/frontend/dist/
+/app/frontend/.pnpm-store/
+.env
+/deploy.env
+/backups/
+# Guest setup writes installed tools and local ownership markers here; recreate them from scripts.
+.macos-guest-setup/
+# Machine/account authentication and private per-user agent configuration must not enter Git.
+.codex/
+.aws/
+.ssh/
+# Environment files may contain credentials even when a suffix is appended to the filename.
+.env.*
+# Keep the credential-free setup template available in source checkouts.
+!.env.example

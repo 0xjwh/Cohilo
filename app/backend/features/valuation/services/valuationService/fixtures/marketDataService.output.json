@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "service": "marketDataService",
+  "run_id": "FIXTURE_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "status": "partial",
+  "data": {
+    "security_id": "fixture-security",
+    "quote": {
+      "id": "raw_quote",
+      "metric": "spot_price",
+      "value": 80,
+      "unit": "currency_per_share",
+      "currency": "USD",
+      "period_id": null,
+      "basis": "market_quote",
+      "origin": "reported",
+      "status": "available",
+      "source_ids": [
+        "SYN_MARKET"
+      ],
+      "input_ids": [],
+      "formula_id": null,
+      "rationale": "Synthetic contract example only; not a real company observation.",
+      "scale": 1,
+      "security_id": "fixture-security"
+    },
+    "quote_context": {
+      "price_type": "regular_close",
+      "market_state": "closed",
+      "quote_timestamp": "2026-10-30T20:00:00Z",
+      "exchange_timezone": "America/New_York",
+      "price_currency": "USD",
+      "reason": "Fictional quote context only."
+    },
+    "capital_market_inputs": {
+      "risk_free_rate": null,
+      "equity_risk_premium": null,
+      "beta": null,
+      "cost_of_debt": null,
+      "tax_rate": null,
+      "equity_market_value": null,
+      "debt_market_value": null
+    },
+    "input_definitions": [],
+    "missing_fields": [
+      {
+        "field": "capital_market_inputs",
+        "reason": "No supported WACC components are supplied in this synthetic fixture."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "SYN_MARKET",
+      "provider": "Synthetic market publisher",
+      "title": "Synthetic contract fixture; not market evidence",
+      "url": "https://example.invalid/SYN_MARKET",
+      "published_at": "2026-10-30T20:00:00Z",
+      "accessed_at": "2026-11-01T00:00:00Z",
+      "source_type": "market_quote"
+    }
+  ],
+  "issues": [
+    {
+      "code": "SYNTHETIC_FIXTURE",
+      "severity": "info",
+      "stage": "contract_fixture",
+      "message": "Fictional marketDataService contract fixture only; no real issuer, quote, analyst estimate or executed provider request is represented."
+    }
+  ],
+  "artifacts": []
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "metric",
+  "title": "UK CPI · annual inflation",
+  "config": {
+    "anchor": "Consumer Prices Index (CPI)",
+    "unit": "%",
+    "pattern": "\\(CPI\\) rose by (\\d+(?:\\.\\d+)?)% in the 12 months to",
+    "period_pattern": "12 months to ([A-Za-z]+ \\d{4})",
+    "interval_minutes": null
+  },
+  "sources": [
+    {
+      "label": "Office for National Statistics",
+      "url": "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/latest"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "service": "companyMetaService",
+  "run_id": "fictional_fixture_20261101",
+  "as_of": "2026-11-01T00:00:00Z",
+  "inputs": {
+    "ticker": "EXAMPLE",
+    "exchange_hint": null,
+    "issuer_hint": "Fictional contract fixture; do not research as a real issuer."
+  },
+  "options": {}
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/assumptionService/1.1.0/input.schema.json",
+  "title": "assumptionService input contract",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "service": {
+      "const": "assumptionService"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "normalized_data": {
+          "$ref": "common.schema.json#/$defs/artifactReference",
+          "properties": {
+            "service": {
+              "const": "normalizationService"
+            }
+          }
+        },
+        "user_assumptions": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/artifactReference",
+              "properties": {
+                "service": {
+                  "const": "user"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "normalized_data"
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_mode": {
+          "enum": [
+            "research",
+            "synthetic_fixture"
+          ]
+        },
+        "forecast_years": {
+          "const": 5
+        },
+        "scenarios": {
+          "const": [
+            "bear",
+            "base",
+            "bull"
+          ]
+        },
+        "published_forecast_preference": {
+          "const": true
+        },
+        "model_projections_allowed": {
+          "type": "boolean"
+        },
+        "investor_hurdle_rates": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "missing_input_policy": {
+          "enum": [
+            "continue_partial",
+            "fail"
+          ]
+        }
+      },
+      "required": [
+        "run_mode",
+        "forecast_years",
+        "scenarios",
+        "published_forecast_preference",
+        "model_projections_allowed",
+        "investor_hurdle_rates",
+        "missing_input_policy"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "service",
+    "run_id",
+    "as_of",
+    "inputs",
+    "options"
+  ]
+}

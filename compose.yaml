@@ -1,0 +1,111 @@
+# Base installation: one private PostgreSQL service and one application service.
+# Use --env-file deploy.env to provide generated credentials; this file contains no credential values.
+services:
+  # Database service name; other containers reach it by the internal DNS name db.
+  db:
+    # Run PostgreSQL major version 16 using the Debian Bookworm image.
+    image: postgres:16-bookworm
+    # Restart after failures or host reboot, except when an operator explicitly stopped the container.
+    restart: unless-stopped
+    # These values are injected into the database container; initialization variables apply only to a fresh data volume.
+    environment:
+      # Create the workspace database during first initialization.
+      POSTGRES_DB: workspace
+      # Use the built-in postgres administrator for initial bootstrap, not for application requests.
+      POSTGRES_USER: postgres
+      # Require a separate administrator password; :? makes Compose fail if the value is unset or empty.
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set a private PostgreSQL administrator password}
+      # Pass the limited application-role password to the initialization script under its own variable name.
+      WORKSPACE_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set a private application database password}
+    # Mount durable database storage and the read-only first-start initialization script.
+    volumes:
+      # Keep PostgreSQL files in a named Docker volume across container replacements.
+      - database:/var/lib/postgresql/data
+      # The official image sources this script once on a new database directory to create the workspace role.
+      - ./deploy/init-database.sh:/docker-entrypoint-initdb.d/10-workspace.sh:ro
+    # Mark the database healthy only when an authenticated application-role query succeeds.
+    healthcheck:
+      # The list below selects a shell command instead of directly executing one binary.
+      test:
+        # CMD-SHELL permits environment expansion and output redirection inside the database container.
+        - CMD-SHELL
+        # The folded YAML text forms one command. $$ preserves $ for the container shell rather than Compose.
+        # PGPASSWORD supplies the password without a command-line argument; psql -X ignores startup files,
+        # -w refuses interactive password prompts, and ON_ERROR_STOP makes a failed SELECT return failure.
+        - >-
+          PGPASSWORD="$${WORKSPACE_DB_PASSWORD}" psql -X -w -h 127.0.0.1 -U workspace -d workspace
+          -v ON_ERROR_STOP=1 -c 'SELECT 1' >/dev/null
+      # Try the readiness query every five seconds.
+      interval: 5s
+      # Kill a readiness attempt that takes more than three seconds.
+      timeout: 3s
+      # Allow twelve failed attempts before reporting an unhealthy container.
+      retries: 12
+  # Application service: the FastAPI server also serves the compiled browser interface.
+  app:
+    # Build using the root Dockerfile and the .dockerignore-filtered workspace directory.
+    build: .
+    # Restart automatically unless explicitly stopped by the operator.
+    restart: unless-stopped
+    # Use a tiny init process to forward signals and reap child processes.
+    init: true
+    # Delay application startup until the required database healthcheck succeeds.
+    depends_on:
+      # Name the dependency whose state Compose must inspect.
+      db:
+        # Require readiness, not merely creation of the database container.
+        condition: service_healthy
+    # Publish only the application port and only on the host loopback interface.
+    ports:
+      # The host port defaults to 8790; the container always listens on 8790. Other machines cannot connect directly.
+      - "127.0.0.1:${WORKSPACE_PORT:-8790}:8790"
+    # Application settings are passed as environment variables and read by the backend.
+    environment:
+      # Connect as the restricted workspace role to the db service; keep the password out of the URL.
+      DATABASE_URL: postgresql://workspace@db/workspace
+      # libpq reads this separate required database password when opening the connection.
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set a private PostgreSQL password}
+      # Set the allowed browser origin; by default it follows the chosen loopback host port.
+      WORKSPACE_ORIGIN: ${WORKSPACE_ORIGIN:-http://127.0.0.1:${WORKSPACE_PORT:-8790}}
+      # Default HTTP Basic username for installations that require browser sign-in.
+      WORKSPACE_USER: ${WORKSPACE_USER:-research}
+      # Enable automatic Dashboard source checks by default; use 0 during maintenance or recovery inspection.
+      WORKSPACE_SCHEDULER: ${WORKSPACE_SCHEDULER:-1}
+      # Optional browser password; hosted mode validates that an appropriate password is configured.
+      WORKSPACE_PASSWORD: ${WORKSPACE_PASSWORD:-}
+      # Default to authentication-aware hosted behavior; create_env.py can explicitly select local development mode.
+      WORKSPACE_LOCAL_DEVELOPMENT: ${WORKSPACE_LOCAL_DEVELOPMENT:-0}
+      # Separate bearer credential for worker callbacks, independent of the browser password.
+      WORKSPACE_RUNNER_TOKEN: ${WORKSPACE_RUNNER_TOKEN:-}
+      # A worker must renew its job lease within this many seconds to keep ownership.
+      WORKSPACE_JOB_LEASE_SECONDS: ${WORKSPACE_JOB_LEASE_SECONDS:-120}
+      # Maximum duration, in seconds, allowed for an active background stage job.
+      WORKSPACE_JOB_TIMEOUT_SECONDS: ${WORKSPACE_JOB_TIMEOUT_SECONDS:-1800}
+      # Maximum duration, in seconds, that a queued job may wait before timing out.
+      WORKSPACE_JOB_QUEUE_TIMEOUT_SECONDS: ${WORKSPACE_JOB_QUEUE_TIMEOUT_SECONDS:-3600}
+    # Persist original files separately from the replaceable application image.
+    volumes:
+      # Store Hub attachment files in their own named volume.
+      - files:/var/lib/research/files
+      # Store writable valuation artifacts beneath the historical StockValution directory name.
+      - valuations:/var/lib/research/valuation/StockValution
+    # Ask the running application whether it can serve requests and reach its database.
+    healthcheck:
+      # Execute Python directly; a failed HTTP request or four-second request timeout makes the check fail.
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8790/health/ready', timeout=4).close()"]
+      # Check readiness every fifteen seconds.
+      interval: 15s
+      # Give each complete healthcheck command at most five seconds.
+      timeout: 5s
+      # Require five failures before declaring the app unhealthy.
+      retries: 5
+      # Allow thirty seconds for initial startup/migrations before counting healthcheck failures.
+      start_period: 30s
+# Declare volumes managed by Compose; their actual names are scoped to the Compose project.
+volumes:
+  # Persistent PostgreSQL data volume; ordinary container replacement does not erase it.
+  database:
+  # Persistent Hub file volume.
+  files:
+  # Persistent valuation artifact volume.
+  valuations:

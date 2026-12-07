@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.evaluationtool.local/services/reportService/1.1.0/report_view.schema.json",
+  "title": "Service report view",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "company": {
+      "$ref": "common.schema.json#/$defs/company"
+    },
+    "security": {
+      "$ref": "common.schema.json#/$defs/security"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quote_timestamp": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial",
+            "blocked"
+          ]
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "provider_target": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "usable_providers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "independent_groups": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "explanation",
+        "provider_target",
+        "usable_providers",
+        "independent_groups"
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "placement": {
+            "enum": [
+              "main",
+              "appendix"
+            ]
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "paragraph"
+                    },
+                    "claim": {
+                      "$ref": "common.schema.json#/$defs/claim"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "claim"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "table"
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "caption": {
+                      "type": "string"
+                    },
+                    "columns": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label"
+                        ]
+                      }
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "scenario": {
+                            "enum": [
+                              "bear",
+                              "base",
+                              "bull",
+                              null
+                            ]
+                          },
+                          "period_id": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "cells": {
+                            "type": "array",
+                            "items": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "text": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "text"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "point_id": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "format": {
+                                      "enum": [
+                                        "number",
+                                        "price",
+                                        "billions",
+                                        "millions",
+                                        "percent",
+                                        "multiple",
+                                        "shares",
+                                        "years"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "point_id"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "scenario",
+                          "period_id",
+                          "cells"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "id",
+                    "caption",
+                    "columns",
+                    "rows"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "calculation"
+                    },
+                    "point_id": {
+                      "type": "string"
+                    },
+                    "formula_id": {
+                      "type": "string"
+                    },
+                    "input_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "formula": {
+                      "type": "string"
+                    },
+                    "substitution": {
+                      "type": "string"
+                    },
+                    "explanation": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "point_id",
+                    "formula_id",
+                    "input_ids",
+                    "formula",
+                    "substitution",
+                    "explanation"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "terms"
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "term": {
+                            "type": "string"
+                          },
+                          "definition": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "term",
+                          "definition"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "entries"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "placement",
+          "blocks"
+        ]
+      },
+      "minItems": 1
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/point"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/source"
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "section_id": {
+                "type": "string"
+              },
+              "anchor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "section_id",
+              "anchor"
+            ]
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "point_id": {
+                "type": "string"
+              },
+              "detail_anchor": {
+                "type": "string"
+              },
+              "return_targets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "anchor": {
+                      "type": "string"
+                    },
+                    "section_id": {
+                      "type": "string"
+                    },
+                    "table_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "row_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "cell_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "anchor",
+                    "section_id",
+                    "table_id",
+                    "row_id",
+                    "cell_id"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "point_id",
+              "detail_anchor",
+              "return_targets"
+            ]
+          }
+        }
+      },
+      "required": [
+        "sections",
+        "references"
+      ]
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "scale": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "point_id",
+          "label",
+          "unit",
+          "scale",
+          "minimum",
+          "maximum",
+          "step"
+        ]
+      }
+    },
+    "edit_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "point_id": {
+            "type": "string"
+          },
+          "baseline_value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "edited_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "point_id",
+          "baseline_value",
+          "value",
+          "edited_at",
+          "revision"
+        ]
+      }
+    },
+    "baseline_view": {
+      "anyOf": [
+        {
+          "$ref": "#"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "as_of",
+    "revision",
+    "company",
+    "security",
+    "title",
+    "quote_timestamp",
+    "quality",
+    "sections",
+    "points",
+    "sources",
+    "navigation"
+  ]
+}

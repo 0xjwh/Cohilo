@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0.0",
+  "service": "marketDataService",
+  "cases": [
+    {
+      "id": "valid_input",
+      "kind": "positive",
+      "schema": "input",
+      "fixture": "../examples/input.json"
+    },
+    {
+      "id": "valid_unavailable_output",
+      "kind": "positive",
+      "schema": "output",
+      "fixture": "../examples/output.json"
+    },
+    {
+      "id": "reject_unknown_input_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_service",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/service",
+          "value": "wrongService"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_data_field",
+      "kind": "negative",
+      "schema": "output",
+      "fixture": "../examples/output.json",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/data/unexpected",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "require_typed_metadata_reference",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/inputs/company_metadata",
+          "value": "company.json"
+        }
+      ]
+    },
+    {
+      "id": "reject_wrong_upstream_service",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/inputs/company_metadata/service",
+          "value": "forecastService"
+        }
+      ]
+    },
+    {
+      "id": "reject_unknown_capital_field",
+      "kind": "negative",
+      "schema": "input",
+      "fixture": "../examples/input.json",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/options/fields/0",
+          "value": "fair_value"
+        }
+      ]
+    }
+  ]
+}
